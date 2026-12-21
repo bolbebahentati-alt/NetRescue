@@ -1,96 +1,94 @@
-# 🛡️ NetRescue Analyzer
+# 🛡️ NetRescue Analyser
 
-### Intelligent Network Analysis, Diagnosis & Resilience Simulator
+### Network Simulation & Diagnostics
 
-**NetRescue Analyzer** is an educational network simulation application developed in C. It allows users to create, visualize, analyze, and simulate computer network topologies in a virtual environment.
+**NetRescue Analyser** is an educational console application written in C. It lets you build a virtual computer network, find paths between devices, simulate failures and diagnose their effect on connectivity.
 
-By combining graph algorithms with interactive visualization, the application helps users understand network connectivity, routing, failures, and network resilience.
+The network is modelled as a **weighted undirected graph**: devices are vertices, connections are edges and latencies (in ms) are weights.
 
 ---
 
-## 🎯 Project Objectives
+## ✨ Features
 
-The main objective is to provide an interactive environment where users can:
-
-- Build and visualize virtual computer networks.
-- Analyze network connectivity and topology.
-- Calculate optimal paths between devices.
-- Simulate equipment and connection failures.
-- Automatically diagnose network problems.
-- Find alternative paths to restore communication.
-- Evaluate network resilience against potential failures.
-
-## ✨ Main Features
-
-The project is organized into ten complementary modules:
-
-| # | Module | Description |
-|---|---|---|
-| 01 | **Network Builder** | Create, modify, and manage network topologies. |
-| 02 | **Network Visualization** | Display devices and connections graphically. |
-| 03 | **Network Analysis** | Analyze connectivity and identify isolated devices. |
-| 04 | **Routing Engine** | Calculate minimum-cost paths between devices. |
-| 05 | **Fault Simulation** | Simulate equipment and connection failures. |
-| 06 | **Automatic Diagnosis** | Detect affected devices and interrupted communications. |
-| 07 | **Network Recovery** | Find and propose alternative paths to restore communication. |
-| 08 | **Predictive Network Intelligence** | Evaluate resilience and analyze hypothetical failure scenarios. |
-| 09 | **Challenge Mode** | Solve interactive network troubleshooting challenges. |
-| 10 | **Network History** | Keep track of important events during simulations. |
-
-## 🧠 Algorithms & Computer Science Concepts
-
-NetRescue Analyzer uses fundamental graph algorithms and data structures:
-
-- **Graphs:** Represent network devices and connections.
-- **BFS (Breadth-First Search):** Explore networks and analyze connectivity.
-- **DFS (Depth-First Search):** Explore graph structures and identify connected components.
-- **Dijkstra's Algorithm:** Find minimum-cost paths.
-- **Linked Lists:** Represent network connections.
-- **Queues:** Support graph traversal.
-- **Dynamic Memory Allocation:** Manage network structures efficiently.
-
-## 🛠️ Technologies
-
-| Technology | Purpose |
+| Feature | What you can do |
 |---|---|
-| **C** | Core application and algorithms |
-| **Raylib** | Graphical interface and visualization |
-| **Git & GitHub** | Version control and collaboration |
+| **Network builder** | Create a network, add and remove devices (router, switch, computer, server, printer), add, modify and remove connections. |
+| **Network display** | View the device list, the connection list and the adjacency matrix. |
+| **Pathfinding** | Test connectivity, find the path with the fewest hops (BFS) or the lowest latency (Dijkstra), and compare the two. |
+| **Failure simulation** | Turn devices off, break cables, then restore them one by one or all at once. |
+| **Diagnosis** | See which devices are reachable from a reference device, which cables have failed and an overall health score. |
+| **Save and load** | Store the network in `network.txt` and reload it later. |
+| **Demonstration network** | Load a ready-made seven-device network. |
 
-## 🏗️ Project Architecture
+## 🚀 Getting Started
 
-The application follows a modular architecture organized into three main layers:
+You need a C99 compiler such as GCC. Run these commands from the repository root.
 
-1. **Graphical Interface (Raylib)** — Handles menus, user interactions, network visualization, and results.
-2. **Core Logic (C)** — Manages network operations, algorithms, routing, simulation, diagnosis, and recovery.
-3. **Data Layer** — Manages graph structures, devices, connections, and memory allocation.
+```bash
+cd "01-CODE SOURCE"
 
-## 🌐 Project Scope
+# English version
+gcc -std=c99 -Wall -Wextra main.c -o netrescue
 
-NetRescue Analyzer is designed as a **virtual educational simulator**.
+# French version
+gcc -std=c99 -Wall -Wextra main_fr.c -o netrescue_fr
+```
 
-It does not aim to:
+Then run `./netrescue` or `./netrescue_fr` (on Windows: `netrescue.exe` or `netrescue_fr.exe`).
 
-- Capture real network packets.
-- Control physical network equipment.
-- Implement the complete TCP/IP protocol stack.
-- Replace professional network monitoring tools.
+A Windows executable is also provided in `03-EXECUTABLE/`.
 
-All network communications and failures are simulated within a controlled virtual environment.
+The program saves to and loads from `network.txt` in the folder you run it from.
 
-## 👥 Development Team
+## 🧪 Quick Demo
 
-Developed as a university project by:
+Menu numbers are the same in both versions.
+
+1. Press `8` to load the demonstration network.
+2. Press `5`, then `4`, and choose source `1` (Router1) and destination `5` (Server1).
+
+| Algorithm | Path | Hops | Latency |
+|---|---|---|---|
+| BFS | Router1 → SwitchA → Server1 | 2 | 90 ms |
+| Dijkstra | Router1 → SwitchB → SwitchC → Server1 | 3 | 20 ms |
+
+The path with the fewest connections is not necessarily the fastest.
+
+## 🧠 Implementation
+
+- **Adjacency matrix** (20 × 20): `0` means no connection, a positive value is an active link, a negative value is a failed cable.
+- **BFS**, using an array-based queue.
+- **Dijkstra**, using linear selection of the closest vertex.
+- **Path reconstruction** from a predecessor array, shared by both algorithms.
+- **Input validation** with `fgets` and `strtol`, and validation of the save file when loading.
+
+## ⚠️ Limitations
+
+- Up to 20 devices per network.
+- Command-line interface only.
+- Device and network names cannot contain spaces.
+- Everything is simulated: no real packets are captured and no physical equipment is controlled.
+
+## 🔭 Future Work
+
+- Graphical interface with Raylib.
+- Suggested recovery paths and repairs after a failure.
+- History of network events.
+- DFS and connected components.
+- Adjacency lists and dynamic memory, to remove the 20-device limit.
+
+## 📁 Repository Structure
+
+```text
+01-CODE SOURCE/     Source code (English and French versions)
+02-DOCUMENTATION/   User guide, code explanation, defence and demo guides (French)
+03-EXECUTABLE/      Windows executable
+04-PRESENTATION/    Slides (HTML and PDF)
+```
+
+## 👥 Authors
+
+University project by:
 
 - **Bolbeba Hentati**
 - **Mohamed Yassine Krichen**
-
-## 🚧 Project Status
-
-**Currently under development.**
-
-The project is being developed progressively, starting with the core network representation and algorithms before integrating the graphical interface and advanced modules.
-
----
-
-*NetRescue Analyzer — Explore networks. Understand failures. Build resilience.*
