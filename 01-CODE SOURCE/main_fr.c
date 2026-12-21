@@ -6,8 +6,8 @@
     ====================================================
 
     Authors:
-        Student 1: Your Name
-        Student 2: Your Teammate
+        Student 1: Bolbeba Hentati
+        Student 2: Mohamed Yassin Krichen
 
     Language: C99
 
