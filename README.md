@@ -91,4 +91,4 @@ The path with the fewest connections is not necessarily the fastest.
 University project by:
 
 - **Bolbeba Hentati**
-- **Mohamed Yassine Krichen**
+- **Mohamed Yassin Krichen**
