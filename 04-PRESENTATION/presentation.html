@@ -1,0 +1,1995 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NetRescue Analyser — Soutenance</title>
+
+<style>
+:root {
+  --bg: #081222;
+  --panel: #101f35;
+  --line: #243954;
+  --cyan: #39e4ce;
+  --blue: #70aaff;
+  --white: #f1f6ff;
+  --muted: #a4b6d0;
+  --red: #ff7186;
+  --yellow: #ffc76b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #040912;
+  color: var(--white);
+  font-family: "Segoe UI", Arial, sans-serif;
+  overflow: hidden;
+}
+
+#deck {
+  position: absolute;
+  width: min(100vw, 177.7778vh);
+  aspect-ratio: 16 / 9;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  container-type: inline-size;
+  overflow: hidden;
+}
+
+.slide {
+  display: none;
+  position: absolute;
+  inset: 0;
+  padding: 4.8cqw 6cqw 5cqw;
+  background:
+    radial-gradient(ellipse at 95% 5%, #123252 0%, transparent 50%),
+    var(--bg);
+  flex-direction: column;
+}
+
+.slide::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-size: 3.1cqw 3.1cqw;
+  background-image:
+    linear-gradient(#ffffff04 1px, transparent 1px),
+    linear-gradient(90deg, #ffffff04 1px, transparent 1px);
+}
+
+.slide.active {
+  display: flex;
+  animation: appear .28s ease-out;
+}
+
+@keyframes appear {
+  from { opacity: .5; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+h1, h2, h3, p {
+  margin: 0;
+}
+
+h1 {
+  font-size: 6.1cqw;
+  line-height: 1.04;
+  letter-spacing: -.25cqw;
+  font-weight: 750;
+}
+
+h2 {
+  font-size: 3.3cqw;
+  line-height: 1.12;
+  letter-spacing: -.09cqw;
+  margin-bottom: 1.3cqw;
+}
+
+h3 {
+  font-size: 1.55cqw;
+  margin-bottom: .7cqw;
+  font-weight: 650;
+}
+
+p, li {
+  font-size: 1.35cqw;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+strong {
+  color: var(--white);
+}
+
+.accent { color: var(--cyan); }
+.blue { color: var(--blue); }
+.red { color: var(--red); }
+.yellow { color: var(--yellow); }
+
+.kicker {
+  font-size: .91cqw;
+  color: var(--cyan);
+  font-weight: 700;
+  letter-spacing: .19cqw;
+  text-transform: uppercase;
+  margin-bottom: 1.1cqw;
+}
+
+.subtitle {
+  font-size: 1.42cqw;
+  color: var(--muted);
+  margin-bottom: 2.2cqw;
+}
+
+.content {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 0;
+}
+
+.grid {
+  display: grid;
+  gap: 1.35cqw;
+  align-items: stretch;
+}
+
+.two { grid-template-columns: 1fr 1fr; }
+.three { grid-template-columns: repeat(3, 1fr); }
+
+.card {
+  background: #101f35df;
+  border: 1px solid var(--line);
+  border-radius: 1.1cqw;
+  padding: 1.65cqw;
+}
+
+.card.highlight {
+  border-color: #2fb9ac;
+  background: #0c333d;
+}
+
+.card.danger {
+  border-color: #854453;
+  background: #301e31;
+}
+
+.number {
+  color: var(--cyan);
+  font-family: Consolas, monospace;
+  font-size: 1.1cqw;
+  margin-bottom: .9cqw;
+}
+
+.icon {
+  width: 3.4cqw;
+  height: 3.4cqw;
+  border-radius: .8cqw;
+  background: #173b4c;
+  color: var(--cyan);
+  display: grid;
+  place-items: center;
+  font-size: 1.65cqw;
+  font-weight: bold;
+  margin-bottom: 1cqw;
+}
+
+.callout {
+  border-left: .28cqw solid var(--cyan);
+  background: #12313e;
+  padding: 1.2cqw 1.5cqw;
+  border-radius: 0 .7cqw .7cqw 0;
+  margin-top: 1.5cqw;
+  font-size: 1.45cqw;
+  line-height: 1.45;
+}
+
+.big {
+  font-size: 3.5cqw;
+  font-weight: 750;
+  letter-spacing: -.1cqw;
+}
+
+.tag {
+  display: inline-block;
+  border: 1px solid #2a5c70;
+  border-radius: 3cqw;
+  padding: .47cqw 1cqw;
+  font-size: .98cqw;
+  color: var(--cyan);
+  background: #102d40;
+  margin-right: .4cqw;
+}
+
+.footer {
+  position: absolute;
+  bottom: 1.55cqw;
+  left: 6cqw;
+  right: 6cqw;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #8095b2;
+  font-size: .88cqw;
+  letter-spacing: .04cqw;
+}
+
+.footer b {
+  color: var(--cyan);
+  font-weight: 600;
+}
+
+.progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: .24cqw;
+  background: var(--cyan);
+}
+
+pre {
+  color: #dbe8fb;
+  font-size: 1.12cqw;
+  line-height: 1.52;
+  font-family: Consolas, "Courier New", monospace;
+  background: #06101e;
+  border: 1px solid var(--line);
+  padding: 1.35cqw;
+  border-radius: .8cqw;
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.kw { color: #bd9cff; }
+.type { color: #65dce3; }
+.val { color: #ffc76b; }
+
+ul {
+  padding-left: 1.5cqw;
+  margin: .5cqw 0;
+}
+
+li {
+  margin-bottom: .55cqw;
+}
+
+li::marker {
+  color: var(--cyan);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1.23cqw;
+}
+
+th {
+  padding: .9cqw;
+  text-align: left;
+  color: var(--cyan);
+  background: #122d43;
+}
+
+td {
+  padding: .9cqw;
+  border-bottom: 1px solid var(--line);
+}
+
+.matrix td, .matrix th {
+  text-align: center;
+  padding: .8cqw;
+}
+
+.matrix td {
+  font-family: Consolas, monospace;
+  font-size: 1.35cqw;
+}
+
+svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+svg text {
+  font-family: "Segoe UI", Arial, sans-serif;
+  fill: #d8e7fb;
+  font-size: 17px;
+  text-anchor: middle;
+}
+
+svg .edge {
+  stroke: #627ea5;
+  stroke-width: 3;
+  fill: none;
+}
+
+svg .node {
+  fill: #142f4e;
+  stroke: #70aaff;
+  stroke-width: 2;
+}
+
+svg .t {
+  stroke: #39e4ce;
+  stroke-width: 4;
+  fill: none;
+}
+
+svg .g {
+  fill: #113c40;
+  stroke: #39e4ce;
+  stroke-width: 2;
+}
+
+svg .fail {
+  fill: #462133;
+  stroke: #ff7186;
+  stroke-width: 2;
+}
+
+svg .bad {
+  stroke: #ff7186;
+  stroke-width: 3;
+  stroke-dasharray: 8 6;
+}
+
+svg .label {
+  font-size: 15px;
+  fill: #a9bedb;
+}
+
+svg .cost {
+  font-weight: 600;
+  fill: #39e4ce;
+}
+
+.flow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .7cqw;
+  margin: 1.25cqw 0;
+}
+
+.flow .step {
+  border-radius: .7cqw;
+  padding: 1cqw 1.2cqw;
+  border: 1px solid #375775;
+  background: #142a44;
+  text-align: center;
+  color: var(--white);
+  font-size: 1.12cqw;
+  flex: 1;
+}
+
+.arrow {
+  color: var(--cyan);
+  font-size: 1.6cqw;
+}
+
+.bar {
+  height: 1.2cqw;
+  border-radius: 1cqw;
+  background: #243955;
+  overflow: hidden;
+  margin: .65cqw 0 1.3cqw;
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  border-radius: 1cqw;
+}
+
+.command {
+  font-family: Consolas, monospace;
+  color: var(--cyan);
+  font-size: 1.3cqw;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.demoRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: .74cqw 0;
+  gap: .7cqw;
+  font-size: 1.12cqw;
+  border-bottom: 1px solid var(--line);
+}
+
+.speaker {
+  display: none;
+}
+
+#notes {
+  display: none;
+  position: absolute;
+  inset: 8% 8% 10%;
+  z-index: 20;
+  padding: 3cqw;
+  background: #09172afc;
+  border: 1px solid #348f9f;
+  border-radius: 1.3cqw;
+  box-shadow: 0 0 0 100vmax #020712ab;
+  overflow: auto;
+}
+
+#notes.open { display: block; }
+
+#notesText {
+  white-space: pre-line;
+  font-size: 1.55cqw;
+  line-height: 1.6;
+  color: #dbeafb;
+}
+
+#notes h3 {
+  color: var(--cyan);
+  font-size: 1.7cqw;
+}
+
+#controls {
+  position: fixed;
+  z-index: 30;
+  right: 14px;
+  bottom: 12px;
+  display: flex;
+  gap: 6px;
+  opacity: .15;
+  transition: opacity .2s;
+}
+
+#controls:hover,
+#controls:focus-within {
+  opacity: 1;
+}
+
+button {
+  border: 1px solid #344a66;
+  border-radius: 7px;
+  background: #13253c;
+  color: white;
+  font-size: 14px;
+  padding: 8px 13px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #17645f;
+}
+
+@media print {
+  @page {
+    size: 320mm 180mm;
+    margin: 0;
+  }
+
+  html, body {
+    width: 320mm;
+    height: auto;
+    overflow: visible;
+    background: white;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  #deck {
+    position: static;
+    transform: none;
+    width: 320mm;
+    height: auto;
+    aspect-ratio: auto;
+    overflow: visible;
+  }
+
+  .slide, .slide.active {
+    display: flex !important;
+    position: relative;
+    width: 320mm;
+    height: 180mm;
+    inset: auto;
+    animation: none;
+    break-after: page;
+    overflow: hidden;
+  }
+
+  .slide:last-of-type {
+    break-after: auto;
+  }
+
+  #controls, #notes {
+    display: none !important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<main id="deck">
+
+<!-- ==============================================
+     DIAPOSITIVE 01 — PAGE DE GARDE
+================================================ -->
+
+<section class="slide active">
+
+  <div class="kicker">
+    Projet académique • Programmation en langage C
+  </div>
+
+  <div class="content">
+
+    <div class="grid two" style="align-items:center">
+
+      <div>
+
+        <h1>
+          Net<span class="accent">Rescue</span><br>
+          Analyser<span class="accent">.</span>
+        </h1>
+
+        <p style="font-size:1.65cqw;margin:1.7cqw 0">
+          Système de simulation et de diagnostic
+          de réseaux informatiques basé sur
+          la théorie des graphes.
+        </p>
+
+        <div>
+          <span class="tag">Langage C</span>
+          <span class="tag">Graphes</span>
+          <span class="tag">BFS & Dijkstra</span>
+        </div>
+
+        <div style="margin-top:3cqw">
+          <p style="font-size:1.05cqw">Réalisé par</p>
+          <h3 style="margin-top:.35cqw">
+            Bolbeba Hentati &amp; Mohamed Yassin Krichen
+          </h3>
+          <p style="font-size:1.1cqw">
+            Encadré par : Mme Takwa Omri
+          </p>
+        </div>
+
+      </div>
+
+      <svg viewBox="0 0 480 420">
+
+        <circle cx="240" cy="205" r="175"
+          stroke="#234966" fill="none"
+          stroke-dasharray="5 8"/>
+
+        <circle cx="240" cy="205" r="120"
+          stroke="#21415b" fill="none"/>
+
+        <path class="edge"
+          d="M240 65 L90 168 L110 320 L240 365
+             L380 320 L390 168 Z"/>
+
+        <path class="edge"
+          d="M90 168 L380 320 M110 320 L390 168
+             M240 65 L240 365"/>
+
+        <path class="t"
+          d="M240 65 L390 168 L240 205 L110 320 L240 365"/>
+
+        <circle class="node" cx="90" cy="168" r="23"/>
+        <circle class="g" cx="240" cy="65" r="27"/>
+        <circle class="g" cx="390" cy="168" r="23"/>
+        <circle class="node" cx="380" cy="320" r="23"/>
+        <circle class="g" cx="240" cy="365" r="23"/>
+        <circle class="g" cx="110" cy="320" r="23"/>
+
+        <circle cx="240" cy="205" r="55"
+          fill="#0b2639" stroke="#39e4ce"
+          stroke-width="2"/>
+
+        <path d="M210 205 L225 205 L234 181 L246 228
+                 L257 205 L270 205"
+          class="t" stroke-linejoin="round"/>
+
+        <text x="240" y="112" class="label">ROUTEUR</text>
+        <text x="240" y="410" class="label">SERVEUR</text>
+
+      </svg>
+
+    </div>
+  </div>
+
+  <aside class="speaker">
+    ÉTUDIANT 1 — 30 secondes
+
+    Bonjour à toutes et à tous.
+
+    Aujourd'hui, nous avons le plaisir de vous présenter
+    notre projet intitulé NetRescue Analyser.
+
+    Il s'agit d'une application interactive de simulation et
+    de diagnostic de réseaux informatiques développée en langage C.
+
+    Ce projet nous a permis de combiner les connaissances
+    acquises en programmation C et en structures de données.
+  </aside>
+
+</section>
+
+<!-- ==============================================
+     DIAPOSITIVE 02 — PROBLEMATIQUE
+================================================ -->
+
+<section class="slide">
+
+  <div class="kicker">01 / Contexte</div>
+
+  <h2>Contexte et <span class="accent">problématique</span></h2>
+
+  <p class="subtitle">
+    La connectivité d'un réseau dépend de sa topologie
+    et de la disponibilité de ses composants.
+  </p>
+
+  <div class="content">
+
+    <div class="grid three">
+
+      <div class="card">
+        <div class="icon">01</div>
+        <h3>Connectivité</h3>
+        <p>
+          Comment déterminer si deux appareils
+          peuvent communiquer à travers un réseau ?
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="icon">02</div>
+        <h3>Optimisation</h3>
+        <p>
+          Quel chemin choisir lorsque plusieurs
+          possibilités de connexion existent ?
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="icon">03</div>
+        <h3>Disponibilité</h3>
+        <p>
+          Quelles sont les conséquences de la panne
+          d'un appareil ou d'une connexion ?
+        </p>
+      </div>
+
+    </div>
+
+    <div class="callout" style="margin-top:2.5cqw">
+      <span class="accent"><strong class="accent">
+        Problématique
+      </strong></span><br>
+      Comment représenter et analyser la connectivité
+      d'un réseau informatique à l'aide du langage C
+      et de la théorie des graphes ?
+    </div>
+
+  </div>
+
+  <aside class="speaker">
+    ÉTUDIANT 1 — 45 secondes
+
+    Nous avons choisi ce sujet parce que les réseaux
+    informatiques peuvent naturellement être représentés
+    à l'aide de graphes.
+
+    Plusieurs questions se posent : comment vérifier
+    la connectivité entre deux appareils ? Comment choisir
+    un chemin optimal ? Et comment identifier les effets
+    d'une panne ?
+
+    Notre problématique consiste donc à représenter et
+    analyser un réseau informatique à l'aide des notions
+    étudiées en programmation C et en théorie des graphes.
+
+    Nous travaillons sur une simulation et non sur un réseau physique.
+  </aside>
+
+</section>
+
+<!-- ==============================================
+     DIAPOSITIVE 03 — OBJECTIFS
+================================================ -->
+
+<section class="slide">
+
+  <div class="kicker">02 / Notre solution</div>
+
+  <h2>Objectifs et <span class="accent">fonctionnalités</span></h2>
+
+  <p class="subtitle">
+    Une application interactive organisée autour de six fonctionnalités.
+  </p>
+
+  <div class="content">
+
+    <div class="grid three">
+
+      <div class="card">
+        <div class="number">01 — CRÉATION</div>
+        <h3>Construire un réseau</h3>
+        <p>Ajouter et gérer les appareils virtuels.</p>
+      </div>
+
+      <div class="card">
+        <div class="number">02 — CONNEXIONS</div>
+        <h3>Établir des liaisons</h3>
+        <p>Définir les connexions et leurs latences.</p>
+      </div>
+
+      <div class="card">
+        <div class="number">03 — RECHERCHE</div>
+        <h3>Calculer les chemins</h3>
+        <p>Appliquer les algorithmes BFS et Dijkstra.</p>
+      </div>
+
+      <div class="card">
+        <div class="number">04 — SIMULATION</div>
+        <h3>Introduire des pannes</h3>
+        <p>Désactiver des appareils ou des câbles.</p>
+      </div>
+
+      <div class="card">
+        <div class="number">05 — DIAGNOSTIC</div>
+        <h3>Analyser le réseau</h3>
+        <p>Identifier les appareils inaccessibles.</p>
+      </div>
+
+      <div class="card">
+        <div class="number">06 — FICHIERS</div>
+        <h3>Sauvegarder</h3>
+        <p>Enregistrer et charger les configurations.</p>
+      </div>
+
+    </div>
+
+    <div class="callout">
+      Simulation entièrement hors ligne, sans équipement
+      réseau supplémentaire.
+    </div>
+
+  </div>
+
+  <aside class="speaker">
+    ÉTUDIANT 1 — 45 secondes
+
+    Notre application propose six fonctionnalités principales.
+
+    L'utilisateur commence par créer un réseau et ajouter
+    des appareils. Il établit ensuite des connexions en attribuant
+    une valeur de latence à chaque liaison.
+
+    Il peut alors rechercher des chemins, simuler différentes
+    pannes et analyser la connectivité du réseau.
+
+    Enfin, nous avons intégré un système de sauvegarde
+    permettant de conserver les configurations entre
+    plusieurs exécutions du programme.
+  </aside>
+
+</section>
+
+<!-- ==============================================
+     DIAPOSITIVE 04 — MODELISATION
+================================================ -->
+
+<section class="slide">
+
+  <div class="kicker">03 / Modélisation</div>
+
+  <h2>Du réseau informatique au
+    <span class="accent">graphe</span>
+  </h2>
+
+  <p class="subtitle">
+    Un graphe pondéré non orienté : G = (V, E).
+  </p>
+
+  <div class="content">
+
+    <div class="grid two" style="align-items:center">
+
+      <div class="card">
+
+        <svg viewBox="0 0 460 340">
+
+          <path class="edge"
+            d="M230 65 L230 160
+               M230 160 L75 270
+               M230 160 L230 270
+               M230 160 L385 270"/>
+
+          <text x="268" y="118" class="cost">10 ms</text>
+          <text x="124" y="205" class="cost">5 ms</text>
+          <text x="264" y="225" class="cost">7 ms</text>
+          <text x="337" y="205" class="cost">3 ms</text>
+
+          <rect class="g" x="158" y="22"
+            width="144" height="50" rx="12"/>
+          <text x="230" y="53">Router1</text>
+
+          <rect class="node" x="158" y="135"
+            width="144" height="50" rx="12"/>
+          <text x="230" y="166">Switch1</text>
+
+          <rect class="node" x="20" y="260"
+            width="110" height="48" rx="10"/>
+          <text x="75" y="290">PC1</text>
+
+          <rect class="node" x="175" y="260"
+            width="110" height="48" rx="10"/>
+          <text x="230" y="290">PC2</text>
+
+          <rect class="g" x="320" y="260"
+            width="130" height="48" rx="10"/>
+          <text x="385" y="290">Server1</text>
+
+        </svg>
+
+      </div>
+
+      <div>
+
+        <div class="card" style="margin-bottom:1cqw">
+          <h3><span class="accent">Sommet</span> → Appareil</h3>
+          <p>Routeur, commutateur, ordinateur ou serveur.</p>
+        </div>
+
+        <div class="card" style="margin-bottom:1cqw">
+          <h3><span class="accent">Arête</span> → Connexion</h3>
+          <p>Liaison bidirectionnelle entre deux appareils.</p>
+        </div>
+
+        <div class="card">
+          <h3><span class="accent">Poids</span> → Latence</h3>
+          <p>Coût simulé de la connexion, exprimé en millisecondes.</p>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <aside class="speaker">
+    ÉTUDIANT 1 — 50 secondes
+
+    Pour modéliser notre réseau, nous avons choisi
+    un graphe pondéré non orienté.
+
+    Comme nous pouvons le voir sur ce schéma, chaque appareil
+    est représenté par un sommet, et chaque connexion
+    correspond à une arête.
+
+    Le poids associé à cette arête représente la latence
+    simulée en millisecondes.
+
+    Le graphe est non orienté car nous supposons que
+    les connexions fonctionnent dans les deux sens
+    avec le même coût.
+
+    Les types d'appareils sont descriptifs : notre modèle
+    se concentre sur la connectivité du graphe.
+  </aside>
+
+</section>
+
+<!-- ==============================================
+     DIAPOSITIVE 05 — STRUCTURES
+================================================ -->
+
+<section class="slide">
+
+  <div class="kicker">04 / Implémentation en C</div>
+
+  <h2>Organisation des
+    <span class="accent">données</span>
+  </h2>
+
+  <p class="subtitle">
+    Trois structures principales pour représenter le réseau
+    et les résultats des algorithmes.
+  </p>
+
+  <div class="content">
+
+    <div class="grid three">
+
+      <div class="card">
+
+        <h3 class="accent">Device</h3>
+
+        <pre><span class="kw">typedef struct</span>
+{
+  <span class="type">char</span> name[MAX_NAME];
+  <span class="type">int</span> type;
+  <span class="type">int</span> online;
+
+} Device;</pre>
+
+        <p style="margin-top:1cqw">
+          Représente un appareil :
+          nom, type et état.
+        </p>
+
+      </div>
+
+      <div class="card highlight">
+
+        <h3 class="accent">Network</h3>
+
+        <pre><span class="kw">typedef struct</span>
+{
+  <span class="type">char</span> name[MAX_NAME];
+  Device devices[<span class="val">20</span>];
+  <span class="type">int</span> matrix[<span class="val">20</span>][<span class="val">20</span>];
+  <span class="type">int</span> count;
+
+} Network;</pre>
+
+        <p style="margin-top:1cqw">
+          Regroupe les appareils
+          et leurs connexions.
+        </p>
+
+      </div>
+
+      <div class="card">
+
+        <h3 class="accent">PathResult</h3>
+
+        <pre><span class="kw">typedef struct</span>
+{
+  <span class="type">int</span> path[<span class="val">20</span>];
+  <span class="type">int</span> length;
+  <span class="type">int</span> latency;
+  <span class="type">int</span> found;
+
+} PathResult;</pre>
+
+        <p style="margin-top:1cqw">
+          Stocke un chemin et
+          ses caractéristiques.
+        </p>
+
+      </div>
+
+    </div>
+
+    <div class="callout">
+      Les pointeurs permettent aux fonctions de manipuler
+      directement la structure originale du réseau.
+    </div>
+
+  </div>
+
+  <aside class="speaker">
+    ÉTUDIANT 1 — 60 secondes
+
+    Nous avons utilisé trois structures principales.
+
+    Device représente un appareil individuel. Elle contient
+    son nom, son type et son état de fonctionnement.
+
+    Network représente l'ensemble du réseau avec son tableau
+    d'appareils et sa matrice d'adjacence.
+
+    Enfin, PathResult permet à BFS et Dijkstra de retourner
+    plusieurs informations, notamment le chemin trouvé
+    et sa latence totale.
+
+    Les dimensions sont simplifiées sur cette diapositive.
+    Dans le code, la valeur 20 est définie par MAX_DEVICES.
+
+    Nous utilisons également des pointeurs afin de modifier
+    directement la structure originale sans la copier.
+
+    Je laisse maintenant la parole à mon binôme pour expliquer
+    la représentation des connexions et nos algorithmes.
+  </aside>
+
+</section>
+
+<!-- ==============================================
+     DIAPOSITIVE 06 — MATRICE
+================================================ -->
+
+<section class="slide">
+
+  <div class="kicker">05 / Représentation du graphe</div>
+
+  <h2>La matrice
+    <span class="accent">d'adjacence</span>
+  </h2>
+
+  <p class="subtitle">
+    Un tableau à deux dimensions pour mémoriser les connexions.
+  </p>
+
+  <div class="content">
+
+    <div class="grid two" style="align-items:center">
+
+      <div class="card">
+
+        <svg viewBox="0 0 420 195">
+
+          <path class="edge" d="M210 40 L75 150 L345 150 Z"/>
+
+          <text x="114" y="85" class="cost">5</text>
+          <text x="307" y="85" class="cost">10</text>
+          <text x="210" y="140" class="cost">3</text>
+
+          <circle class="g" cx="210" cy="40" r="27"/>
+          <circle class="node" cx="75" cy="150" r="27"/>
+          <circle class="node" cx="345" cy="150" r="27"/>
+
+          <text x="210" y="46">A</text>
+          <text x="75" y="156">B</text>
+          <text x="345" y="156">C</text>
+
+        </svg>
+
+        <table class="matrix">
+
+          <tr><th></th><th>A</th><th>B</th><th>C</th></tr>
+          <tr><th>A</th><td>0</td><td class="accent">5</td><td>10</td></tr>
+          <tr><th>B</th><td class="accent">5</td><td>0</td><td>3</td></tr>
+          <tr><th>C</th><td>10</td><td>3</td><td>0</td></tr>
+
+        </table>
+
+      </div>
+
+      <div>
+
+        <h3>Implémentation en langage C</h3>
+
+        <pre><span class="kw">void</span> setConnection(Network *net,
+                   <span class="type">int</span> a, <span class="type">int</span> b,
+                   <span class="type">int</span> weight)
+{
+    net-&gt;matrix[a][b] = weight;
+    net-&gt;matrix[b][a] = weight;
+}</pre>
+
+        <ul style="margin-top:1.3cqw">
+          <li>Matrice symétrique.</li>
+          <li>Accès direct à une connexion : <strong>O(1)</strong>.</li>
+          <li>Diagonale principale nulle.</li>
+          <li>Occupation mémoire : <strong>O(V²)</strong>.</li>
+        </ul>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <aside class="speaker">
+    ÉTUDIANT 2 — 60 secondes
+
+    Pour stocker notre graphe, nous utilisons une matrice
+    d'adjacence, c'est-à-dire un tableau à deux dimensions.
+
+    Chaque ligne et chaque colonne représentent un appareil.
+
+    Par exemple, la valeur 5 située à l'intersection de A
+    et B indique une connexion de latence 5 millisecondes.
+
+    Comme le graphe est non orienté, nous devons également
+    enregistrer cette valeur dans la case correspondant
+    à B vers A.
+
+    Cette représentation permet un accès direct à une
+    connexion en temps constant.
+
+    Nous l'avons choisie car notre réseau est limité à vingt appareils.
+  </aside>
+
+</section>
+
+<!-- ==============================================
+     DIAPOSITIVE 07 — BFS
+================================================ -->
+
+<section class="slide">
+
+  <div class="kicker">06 / Recherche de chemins</div>
+
+  <h2>BFS <span class="accent">— Parcours en largeur</span></h2>
+
+  <p class="subtitle">
+    Objectif : trouver un chemin contenant le moins d'arêtes.
+  </p>
+
+  <div class="content">
+
+    <div class="grid two" style="align-items:center">
+
+      <div class="card">
+
+        <svg viewBox="0 0 440 290">
+
+          <path class="edge"
+            d="M220 40 L115 135 L55 235
+               M115 135 L170 235
+               M220 40 L330 135 L365 235"/>
+
+          <line x1="15" y1="87" x2="425" y2="87"
+            stroke="#304863" stroke-dasharray="5 5"/>
+
+          <line x1="15" y1="185" x2="425" y2="185"
+            stroke="#304863" stroke-dasharray="5 5"/>
+
+          <circle class="g" cx="220" cy="40" r="27"/>
+          <text x="220" y="46">A</text>
+
+          <circle class="node" cx="115" cy="135" r="27"/>
+          <text x="115" y="141">B</text>
+
+          <circle class="node" cx="330" cy="135" r="27"/>
+          <text x="330" y="141">C</text>
+
+          <circle class="node" cx="55" cy="235" r="27"/>
+          <text x="55" y="241">D</text>
+
+          <circle class="node" cx="170" cy="235" r="27"/>
+          <text x="170" y="241">E</text>
+
+          <circle class="node" cx="365" cy="235" r="27"/>
+          <text x="365" y="241">F</text>
+
+          <text x="55" y="40" class="label">Niveau 0</text>
+          <text x="220" y="140" class="label">Niveau 1</text>
+          <text x="270" y="240" class="label">Niveau 2</text>
+
+        </svg>
+
+        <div class="flow">
+          <div class="step">A</div>
+          <span class="arrow">→</span>
+          <div class="step">B, C</div>
+          <span class="arrow">→</span>
+          <div class="step">D, E, F</div>
+        </div>
+
+      </div>
+
+      <div>
+
+        <h3 class="accent">Principe de fonctionnement</h3>
+
+        <ul>
+          <li>Insérer le sommet source dans une file.</li>
+          <li>Explorer les voisins disponibles.</li>
+          <li>Marquer les sommets découverts.</li>
+          <li>Mémoriser leurs prédécesseurs.</li>
+          <li>Reconstruire le chemin obtenu.</li>
+        </ul>
+
+        <div class="card highlight" style="margin-top:1.4cqw">
+          <h3>File — FIFO</h3>
+          <p>Premier entré, premier sorti.</p>
+        </div>
+
+        <p style="margin-top:1.3cqw">
+          Complexité dans notre implémentation :
+          <strong class="accent">O(V²)</strong>
+        </p>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <aside class="speaker">
+    ÉTUDIANT 2 — 60 secondes
+
+    BFS signifie Breadth-First Search, ou parcours en largeur.
+
+    Cet algorithme explore le graphe niveau par niveau.
+
+    Dans notre exemple, il commence par A, puis explore B
+    et C, avant de passer à D, E et F.
+
+    Pour respecter cet ordre, nous utilisons une file
+    suivant le principe FIFO : premier entré, premier sorti.
+
+    Chaque sommet est marqué dès sa découverte afin
+    d'éviter de l'insérer plusieurs fois.
+
+    BFS nous permet ainsi de trouver le chemin contenant
+    le minimum d'arêtes, indépendamment de leurs poids.
+  </aside>
+
+</section>
+
+<!-- ==============================================
+     DIAPOSITIVE 08 — DIJKSTRA
+================================================ -->
+
+<section class="slide">
+
+  <div class="kicker">07 / Recherche de chemins</div>
+
+  <h2>Algorithme de
+    <span class="accent">Dijkstra</span>
+  </h2>
+
+  <p class="subtitle">
+    Objectif : minimiser la somme des poids des arêtes.
+  </p>
+
+  <div class="content">
+
+    <div class="grid two" style="align-items:center">
+
+      <div class="card">
+
+        <svg viewBox="0 0 430 275">
+
+          <path class="edge" d="M80 55 L350 55"/>
+          <path class="t" d="M80 55 L80 220 L350 220 L350 55"/>
+
+          <text x="215" y="40">10</text>
+          <text x="55" y="145" class="cost">2</text>
+          <text x="215" y="250" class="cost">3</text>
+          <text x="380" y="145" class="cost">1</text>
+
+          <circle class="g" cx="80" cy="55" r="27"/>
+          <circle class="g" cx="350" cy="55" r="27"/>
+          <circle class="g" cx="80" cy="220" r="27"/>
+          <circle class="g" cx="350" cy="220" r="27"/>
+
+          <text x="80" y="61">A</text>
+          <text x="350" y="61">B</text>
+          <text x="80" y="226">C</text>
+          <text x="350" y="226">D</text>
+
+          <text x="215" y="125" class="cost">2 + 3 + 1 = 6</text>
+          <text x="215" y="151" class="label">Chemin optimal</text>
+
+        </svg>
+
+        <p style="text-align:center">
+          A → C → D → B :
+          <strong class="accent">6 ms</strong>
+          au lieu de 10 ms
+        </p>
+
+      </div>
+
+      <div>
+
+        <div class="card" style="margin-bottom:1.2cqw">
+
+          <h3>Trois tableaux principaux</h3>
+
+          <p><strong class="accent">distance[]</strong> — Coût minimal connu.</p>
+          <p><strong class="accent">visited[]</strong> — Sommets finalisés.</p>
+          <p><strong class="accent">previous[]</strong> — Prédécesseurs.</p>
+
+        </div>
+
+        <h3>Relaxation d'une arête</h3>
+
+        <pre><span class="kw">if</span> (newDistance &lt; distance[j])
+{
+    distance[j] = newDistance;
+
+    previous[j] = current;
+}</pre>
+
+        <p style="margin-top:1cqw">
+          Poids actifs positifs • Complexité :
+          <strong class="accent">O(V²)</strong>
+        </p>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <aside class="speaker">
+    ÉTUDIANT 2 — 75 secondes
+
+    Contrairement à BFS, Dijkstra tient compte des poids
+    des arêtes.
+
+    Nous initialisons la distance de la source à zéro
+    et toutes les autres distances à l'infini.
+
+    À chaque itération, nous sélectionnons le sommet
+    non visité possédant la plus petite distance connue.
+
+    Nous vérifions ensuite si un passage par ce sommet
+    améliore la distance de ses voisins.
+    Cette opération est appelée relaxation.
+
+    Dans cet exemple, le chemin direct de A vers B coûte 10.
+
+    Cependant, le chemin passant par C et D coûte seulement
+    2 + 3 + 1, soit 6.
+
+    Dijkstra sélectionne donc ce deuxième chemin.
+  </aside>
+
+</section>
+
+<!-- ==============================================
+     DIAPOSITIVE 09 — COMPARAISON
+================================================ -->
+
+<section class="slide">
+
+  <div class="kicker">08 / Résultats attendus</div>
+
+  <h2>BFS <span class="accent">vs.</span> Dijkstra</h2>
+
+  <p class="subtitle">
+    Même réseau, mêmes destinations, deux critères d'optimisation.
+  </p>
+
+  <div class="content">
+
+    <div class="grid two">
+
+      <div class="card">
+
+        <h3 class="blue">BFS — Minimum de sauts</h3>
+
+        <div class="big blue">90 ms</div>
+
+        <p>Router1 → SwitchA → Server1</p>
+
+        <div class="bar">
+          <span style="width:100%;background:#70aaff"></span>
+        </div>
+
+        <p>2 sauts • 50 + 40 ms</p>
+
+      </div>
+
+      <div class="card highlight">
+
+        <h3 class="accent">Dijkstra — Latence minimale</h3>
+
+        <div class="big accent">20 ms</div>
+
+        <p style="font-size:1.18cqw">
+          Router1 → SwitchB → SwitchC → Server1
+        </p>
+
+        <div class="bar">
+          <span style="width:22.22%;background:#39e4ce"></span>
+        </div>
+
+        <p>3 sauts • 5 + 10 + 5 ms</p>
+
+      </div>
+
+    </div>
+
+    <div class="grid two" style="margin-top:1.3cqw">
+
+      <div class="card" style="text-align:center">
+        <div class="big accent">70 ms</div>
+        <p>Latence simulée économisée</p>
+      </div>
+
+      <div class="card" style="text-align:center">
+        <div class="big accent">77,78 %</div>
+        <p>Réduction de la latence</p>
+      </div>
+
+    </div>
+
+    <div class="callout">
+      Le chemin comportant le moins de sauts n'est pas
+      nécessairement celui possédant la latence minimale.
+    </div>
+
+  </div>
+
+  <aside class="speaker">
+    ÉTUDIANT 2 — 60 secondes
+
+    Nous avons préparé un réseau de démonstration contenant
+    deux chemins différents entre Router1 et Server1.
+
+    BFS sélectionne un chemin de deux connexions,
+    dont la latence totale est de 90 millisecondes.
+
+    Dijkstra sélectionne un chemin de trois connexions,
+    mais dont la latence totale est seulement de 20 millisecondes.
+
+    La différence est donc de 70 millisecondes,
+    soit une réduction de 77,78 %.
+
+    Ces deux algorithmes ne se contredisent pas.
+    Ils optimisent simplement deux critères différents.
+
+    Mon binôme va maintenant vous présenter le principe
+    de simulation des pannes.
+  </aside>
+
+</section>
+
+<!-- ==============================================
+     DIAPOSITIVE 10 — PANNES
+================================================ -->
+
+<section class="slide">
+
+  <div class="kicker">09 / Diagnostic</div>
+
+  <h2>Simulation et diagnostic des
+    <span class="accent">pannes</span>
+  </h2>
+
+  <p class="subtitle">
+    Observer les conséquences d'une défaillance sans supprimer la topologie.
+  </p>
+
+  <div class="content">
+
+    <div class="grid two">
+
+      <div class="card">
+
+        <h3>Panne d'un appareil</h3>
+
+        <svg viewBox="0 0 420 120">
+
+          <path class="bad" d="M60 60 L360 60"/>
+
+          <circle class="node" cx="60" cy="60" r="27"/>
+          <circle class="fail" cx="210" cy="60" r="31"/>
+          <circle class="node" cx="360" cy="60" r="27"/>
+
+          <text x="60" y="66">A</text>
+          <text x="210" y="66">B</text>
+          <text x="360" y="66">C</text>
+
+          <text x="210" y="113"
+            style="fill:#ff7186;font-size:14px">
+            HORS LIGNE
+          </text>
+
+        </svg>
+
+        <pre>net-&gt;devices[id].online = <span class="val">0</span>;</pre>
+
+        <p style="margin-top:.8cqw">
+          Le sommet devient indisponible.
+        </p>
+
+      </div>
+
+      <div class="card">
+
+        <h3>Panne d'un câble</h3>
+
+        <svg viewBox="0 0 420 120">
+
+          <path class="bad" d="M60 60 L210 60"/>
+          <path class="edge" d="M210 60 L360 60"/>
+
+          <circle class="node" cx="60" cy="60" r="27"/>
+          <circle class="node" cx="210" cy="60" r="27"/>
+          <circle class="node" cx="360" cy="60" r="27"/>
+
+          <text x="60" y="66">A</text>
+          <text x="210" y="66">B</text>
+          <text x="360" y="66">C</text>
+
+          <path d="M125 49 L145 71 M145 49 L125 71"
+            stroke="#ff7186" stroke-width="5"/>
+
+        </svg>
+
+        <pre>setConnection(net, a, b, -abs(weight));</pre>
+
+        <p style="margin-top:.8cqw">
+          Seule l'arête concernée est désactivée.
+        </p>
+
+      </div>
+
+    </div>
+
+    <div class="callout">
+      <strong class="accent">Connectivité (%)</strong>
+      = appareils accessibles ÷ (nombre total d'appareils − 1) × 100
+    </div>
+
+    <div class="flow">
+      <div class="step">Détecter</div>
+      <span class="arrow">→</span>
+      <div class="step">Diagnostiquer</div>
+      <span class="arrow">→</span>
+      <div class="step">Restaurer</div>
+      <span class="arrow">→</span>
+      <div class="step">Vérifier</div>
+    </div>
+
+  </div>
+
+  <aside class="speaker">
+    ÉTUDIANT 1 — 60 secondes
+
+    Notre application distingue deux types de pannes.
+
+    Une panne d'appareil est représentée par la valeur zéro
+    dans le champ online de l'appareil.
+
+    Une panne de câble est représentée par une valeur négative
+    dans la matrice, ce qui nous permet de conserver
+    la latence originale.
+
+    Ces valeurs négatives ne sont pas utilisées comme poids
+    par Dijkstra. Elles signalent simplement une connexion
+    indisponible.
+
+    Le diagnostic utilise BFS pour déterminer quels appareils
+    restent accessibles depuis un appareil de référence.
+
+    Nous calculons ensuite un taux de connectivité
+    et proposons des recommandations.
+
+    Passons maintenant à la démonstration pratique.
+  </aside>
+
+</section>
+
+<!-- ==============================================
+     DIAPOSITIVE 11 — DEMONSTRATION
+================================================ -->
+
+<section class="slide">
+
+  <div class="kicker">10 / Application</div>
+
+  <h2>Démonstration
+    <span class="accent">pratique</span>
+  </h2>
+
+  <p class="subtitle">
+    UniversityLab — Réseau de démonstration composé de sept appareils.
+  </p>
+
+  <div class="content">
+
+    <div class="grid two" style="align-items:center">
+
+      <div class="card">
+
+        <svg viewBox="0 0 460 365">
+
+          <path class="edge"
+            d="M95 40 L230 110 L365 40
+               M230 110 L95 195 L230 325"/>
+
+          <path class="t"
+            d="M230 110 L365 180 L365 265 L230 325"/>
+
+          <text x="145" y="94" class="label">2 ms</text>
+          <text x="313" y="94" class="label">3 ms</text>
+          <text x="130" y="145" class="label">50 ms</text>
+          <text x="115" y="280" class="label">40 ms</text>
+          <text x="329" y="135" class="cost">5 ms</text>
+          <text x="404" y="230" class="cost">10 ms</text>
+          <text x="322" y="320" class="cost">5 ms</text>
+
+          <rect class="node" x="48" y="18"
+            width="94" height="42" rx="10"/>
+          <text x="95" y="45">PC1</text>
+
+          <rect class="node" x="318" y="18"
+            width="94" height="42" rx="10"/>
+          <text x="365" y="45">PC2</text>
+
+          <rect class="g" x="167" y="88"
+            width="126" height="44" rx="10"/>
+          <text x="230" y="116">Router1</text>
+
+          <rect class="node" x="32" y="173"
+            width="126" height="44" rx="10"/>
+          <text x="95" y="201">SwitchA</text>
+
+          <rect class="g" x="302" y="158"
+            width="126" height="44" rx="10"/>
+          <text x="365" y="186">SwitchB</text>
+
+          <rect class="g" x="302" y="243"
+            width="126" height="44" rx="10"/>
+          <text x="365" y="271">SwitchC</text>
+
+          <rect class="g" x="167" y="303"
+            width="126" height="44" rx="10"/>
+          <text x="230" y="331">Server1</text>
+
+        </svg>
+
+      </div>
+
+      <div>
+
+        <div class="card">
+
+          <h3 class="accent">Scénario de démonstration</h3>
+
+          <div class="demoRow">
+            <span>01. Charger le réseau</span>
+            <span class="command">8</span>
+          </div>
+
+          <div class="demoRow">
+            <span>02. Comparer BFS et Dijkstra</span>
+            <span class="command">5 → 4</span>
+          </div>
+
+          <div class="demoRow">
+            <span>03. Désactiver SwitchB</span>
+            <span class="command">7 → 1 → 3</span>
+          </div>
+
+          <div class="demoRow">
+            <span>04. Recalculer le chemin</span>
+            <span class="command">5 → 3</span>
+          </div>
+
+          <div class="demoRow">
+            <span>05. Désactiver SwitchA</span>
+            <span class="command">7 → 1 → 2</span>
+          </div>
+
+          <div class="demoRow">
+            <span>06. Diagnostiquer</span>
+            <span class="command">6 → 1</span>
+          </div>
+
+          <div class="demoRow">
+            <span>07. Restaurer le réseau</span>
+            <span class="command">7 → 5</span>
+          </div>
+
+          <p style="margin-top:1.2cqw;font-size:1.08cqw">
+            Source : <strong>Router1 (1)</strong> —
+            Destination : <strong>Server1 (5)</strong>
+          </p>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <aside class="speaker">
+    LES DEUX ÉTUDIANTS — 4 à 5 minutes
+
+    Passez à l'application avec ALT + TAB.
+    Revenez au menu principal entre chaque opération.
+
+    ÉTUDIANT 1 :
+    Créer rapidement un réseau avec deux appareils et une connexion.
+    Expliquer que toutes les configurations peuvent être construites manuellement.
+    Charger ensuite le réseau de démonstration avec 8.
+    Afficher le réseau avec 4.
+
+    ÉTUDIANT 2 :
+    Comparer BFS et Dijkstra : 5 → 4 → 1 → 5.
+    BFS : 2 sauts, 90 ms.
+    Dijkstra : 3 sauts, 20 ms.
+    Expliquer la différence de 77,78 %.
+
+    ÉTUDIANT 1 :
+    Désactiver SwitchB : 7 → 1 → 3.
+    Expliquer la simulation de panne.
+
+    ÉTUDIANT 2 :
+    Relancer Dijkstra : 5 → 3 → 1 → 5.
+    Le chemin alternatif coûte 90 ms.
+
+    ÉTUDIANT 1 :
+    Désactiver SwitchA : 7 → 1 → 2.
+    Relancer le diagnostic : 6 → 1.
+    Seulement 2 destinations sur 6 sont accessibles : 33,3 %.
+
+    ÉTUDIANT 2 :
+    Restaurer le réseau : 7 → 5.
+    Relancer le diagnostic : 6 → 1.
+    La connectivité revient à 100 %.
+
+    ÉTUDIANT 1 :
+    Sauvegarder avec 9.
+    Montrer rapidement network.txt si le temps le permet.
+
+    Revenez à la présentation pour conclure.
+  </aside>
+
+</section>
+
+<!-- ==============================================
+     DIAPOSITIVE 12 — CONCLUSION
+================================================ -->
+
+<section class="slide">
+
+  <div class="kicker">11 / Bilan</div>
+
+  <h2>Conclusion et
+    <span class="accent">perspectives</span>
+  </h2>
+
+  <div class="content">
+
+    <div class="grid two">
+
+      <div class="card highlight">
+
+        <h3 class="accent">Compétences mobilisées</h3>
+
+        <ul>
+          <li>Programmation structurée en langage C.</li>
+          <li>Manipulation des tableaux et des pointeurs.</li>
+          <li>Représentation de graphes pondérés.</li>
+          <li>Implémentation de BFS et Dijkstra.</li>
+          <li>Gestion de fichiers et validation des saisies.</li>
+        </ul>
+
+      </div>
+
+      <div class="card">
+
+        <h3 class="blue">Améliorations possibles</h3>
+
+        <ul>
+          <li>Développement d'une interface graphique.</li>
+          <li>Gestion dynamique des appareils.</li>
+          <li>Utilisation de listes d'adjacence.</li>
+          <li>File de priorité pour Dijkstra.</li>
+          <li>Optimisation du diagnostic de O(V³) à O(V²).</li>
+        </ul>
+
+      </div>
+
+    </div>
+
+    <div style="text-align:center;margin-top:3cqw">
+
+      <h2 style="font-size:3.6cqw;margin-bottom:.65cqw">
+        Merci pour votre
+        <span class="accent">attention.</span>
+      </h2>
+
+      <p style="font-size:1.5cqw">
+        Nous sommes à votre disposition pour répondre à vos questions.
+      </p>
+
+    </div>
+
+  </div>
+
+  <aside class="speaker">
+    ÉTUDIANT 1
+
+    Pour conclure, ce projet nous a permis de mettre en
+    pratique plusieurs notions fondamentales du langage C,
+    notamment les structures, les tableaux, les pointeurs
+    et la manipulation des fichiers.
+
+    ÉTUDIANT 2
+
+    Il nous a également permis d'appliquer la théorie
+    des graphes à travers les algorithmes BFS et Dijkstra
+    et de comprendre l'importance du choix des critères
+    d'optimisation.
+
+    Parmi les améliorations possibles, nous envisageons
+    une interface graphique, une gestion dynamique des
+    appareils et une optimisation du diagnostic par
+    un seul parcours BFS.
+
+    Nous vous remercions pour votre attention et nous
+    sommes maintenant prêts à répondre à vos questions.
+  </aside>
+
+</section>
+
+<div id="notes">
+  <h3>Notes de présentation — N pour fermer</h3>
+  <div id="notesText"></div>
+</div>
+
+</main>
+
+<nav id="controls">
+  <button onclick="go(current-1)" title="Précédent">←</button>
+  <button onclick="toggleNotes()" title="Notes">Notes</button>
+  <button onclick="go(current+1)" title="Suivant">→</button>
+  <button onclick="fullscreen()" title="Plein écran">⛶</button>
+</nav>
+
+<script>
+
+const slides = Array.from(document.querySelectorAll(".slide"));
+
+const notes = document.getElementById("notes");
+
+const notesText = document.getElementById("notesText");
+
+let current = 0;
+
+slides.forEach((slide, index) => {
+
+  const footer = document.createElement("div");
+
+  footer.className = "footer";
+
+  footer.innerHTML = `
+    <span><b>NETRESCUE</b> ANALYSER</span>
+    <span>PROGRAMMATION EN LANGAGE C</span>
+    <span>
+      ${String(index + 1).padStart(2, "0")}
+      /
+      ${String(slides.length).padStart(2, "0")}
+    </span>
+  `;
+
+  slide.appendChild(footer);
+
+  const progress = document.createElement("div");
+
+  progress.className = "progress";
+
+  progress.style.width =
+    ((index + 1) / slides.length * 100) + "%";
+
+  slide.appendChild(progress);
+
+});
+
+function go(index) {
+
+  if (index < 0 || index >= slides.length)
+    return;
+
+  slides[current].classList.remove("active");
+
+  current = index;
+
+  slides[current].classList.add("active");
+
+  notes.classList.remove("open");
+
+}
+
+function toggleNotes() {
+
+  const speaker = slides[current].querySelector(".speaker");
+
+  notesText.textContent =
+    speaker ? speaker.textContent.trim() : "";
+
+  notes.scrollTop = 0;
+
+  notes.classList.toggle("open");
+
+}
+
+function fullscreen() {
+
+  if (!document.fullscreenElement) {
+
+    document.documentElement.requestFullscreen()
+      .catch(() => {});
+
+  } else {
+
+    document.exitFullscreen();
+
+  }
+
+}
+
+document.addEventListener("keydown", (event) => {
+
+  if (event.altKey || event.ctrlKey || event.metaKey)
+    return;
+
+  if (event.target.tagName === "BUTTON" &&
+      (event.key === " " || event.key === "Enter"))
+    return;
+
+  switch (event.key.toLowerCase()) {
+
+    case "arrowright":
+    case "pagedown":
+    case " ":
+      event.preventDefault();
+      go(current + 1);
+      break;
+
+    case "arrowleft":
+    case "pageup":
+      event.preventDefault();
+      go(current - 1);
+      break;
+
+    case "home":
+      go(0);
+      break;
+
+    case "end":
+      go(slides.length - 1);
+      break;
+
+    case "n":
+      toggleNotes();
+      break;
+
+    case "f":
+      fullscreen();
+      break;
+
+    case "escape":
+      notes.classList.remove("open");
+      break;
+
+  }
+
+});
+
+let touchStart = null;
+
+document.addEventListener("touchstart", (event) => {
+
+  touchStart = event.changedTouches[0].clientX;
+
+}, {passive:true});
+
+document.addEventListener("touchend", (event) => {
+
+  if (touchStart === null || notes.classList.contains("open"))
+    return;
+
+  const difference =
+    event.changedTouches[0].clientX - touchStart;
+
+  if (Math.abs(difference) > 60) {
+
+    go(current + (difference < 0 ? 1 : -1));
+
+  }
+
+  touchStart = null;
+
+}, {passive:true});
+
+</script>
+
+</body>
+</html>
