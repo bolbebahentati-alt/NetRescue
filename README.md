@@ -78,10 +78,12 @@ The path with the fewest connections is not necessarily the fastest.
 ## 📁 Repository Structure
 
 ```text
-01-CODE SOURCE/     Modular C99 source (include/, src/, Makefile, network.txt)
-02-DOCUMENTATION/   User guide, code explanation, defence and demo guides (French)
-03-EXECUTABLE/      Windows executable
-04-PRESENTATION/    Slides (HTML and PDF)
+01-CODE SOURCE/                             Modular C99 source (include/, src/, Makefile, network.txt)
+02-DOCUMENTATION/                           User guide, code explanation, defence/demo guides & V2.0 spec HTML (French)
+03-EXECUTABLE/                              Windows executable
+04-PRESENTATION/                            Slides (HTML and PDF)
+NetRescue_Analyser_Cahier_des_charges_V2.pdf  Current specification aligned with repo + V3.0 roadmap
+NetRescue_Analyzer_Cahier_des_charge.pdf      Initial specification (V1.0, kept for archive)
 ```
 
 ## 👥 Authors

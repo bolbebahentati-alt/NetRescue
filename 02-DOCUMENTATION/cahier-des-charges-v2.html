@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>NetRescue Analyser — Cahier des charges V2.0</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 10mm 11mm 10mm 11mm;
+    }
+    @page cover {
+      size: A4;
+      margin: 0;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: #1e293b;
+      background: #ffffff;
+      line-height: 1.38;
+      font-size: 8.6pt;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* ---------- COVER PAGE ---------- */
+    .cover {
+      page: cover;
+      page-break-after: always;
+      width: 210mm;
+      height: 297mm;
+      background: radial-gradient(circle at 86% 12%, rgba(6, 182, 212, 0.55) 0%, rgba(15, 23, 42, 0) 36%),
+                  radial-gradient(circle at 10% 90%, rgba(236, 72, 153, 0.30) 0%, rgba(15, 23, 42, 0) 38%),
+                  linear-gradient(155deg, #0b1120 0%, #172044 55%, #1e1b4b 100%);
+      color: #f8fafc;
+      padding: 28mm 22mm 22mm 22mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+    .cover-graph {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-top: 22mm;
+    }
+    .cover-badge {
+      display: inline-block;
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      background: rgba(255, 255, 255, 0.06);
+      color: #e2e8f0;
+      font-size: 8.5pt;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+      font-weight: 600;
+    }
+    .cover-title {
+      font-size: 46pt;
+      line-height: 1.04;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 14px;
+    }
+    .cover-title .accent {
+      background: linear-gradient(90deg, #22d3ee 0%, #a78bfa 52%, #f472b6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .cover-subtitle {
+      font-size: 13pt;
+      color: #cbd5e1;
+      max-width: 145mm;
+      line-height: 1.45;
+      margin-bottom: 22px;
+      font-weight: 400;
+    }
+    .cover-note {
+      display: inline-block;
+      font-size: 8.5pt;
+      color: #67e8f9;
+      background: rgba(6, 182, 212, 0.12);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      padding: 6px 12px;
+      border-radius: 8px;
+      margin-bottom: 26px;
+    }
+    .cover-authors {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .cover-authors .label {
+      font-size: 8pt;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #38bdf8;
+      font-weight: 700;
+      margin-right: 4px;
+    }
+    .author-pill {
+      border: 1px solid rgba(148, 163, 184, 0.38);
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 9.2pt;
+      font-weight: 600;
+    }
+    .cover-meta {
+      border-top: 1px solid rgba(148, 163, 184, 0.3);
+      padding-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .cover-meta .k {
+      font-size: 8pt;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .cover-meta .v {
+      font-size: 9.5pt;
+      color: #f1f5f9;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    /* ---------- CONTENT PAGES ---------- */
+    .section {
+      margin-bottom: 10px;
+    }
+    .page-break {
+      page-break-before: always;
+    }
+    .avoid-break {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .sec-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 4px;
+      margin-bottom: 7px;
+      margin-top: 4px;
+    }
+    .sec-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 9.2pt;
+      flex-shrink: 0;
+    }
+    .sec-title {
+      font-size: 12.2pt;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.01em;
+    }
+    h3 {
+      font-size: 9.4pt;
+      color: #1e293b;
+      margin: 7px 0 3px 0;
+      font-weight: 700;
+    }
+    p {
+      margin-bottom: 4.5px;
+      color: #334155;
+    }
+    .callout {
+      background: #eef2ff;
+      border-left: 4px solid #4f46e5;
+      border-radius: 6px;
+      padding: 6.5px 10px;
+      margin: 5px 0 7px 0;
+      color: #1e293b;
+    }
+    .callout.info {
+      background: #ecfeff;
+      border-left-color: #0891b2;
+    }
+    .callout.warn {
+      background: #fffbeb;
+      border-left-color: #d97706;
+    }
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 4px;
+    }
+    .pill {
+      font-size: 7.4pt;
+      font-weight: 600;
+      padding: 2.5px 8px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+    }
+    .pill.done {
+      background: #ecfdf5;
+      color: #047857;
+      border-color: #a7f3d0;
+    }
+    .pill.planned {
+      background: #f5f3ff;
+      color: #6d28d9;
+      border-color: #ddd6fe;
+    }
+
+    /* Grids & Cards */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin: 5px 0;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 7px;
+      margin: 5px 0;
+    }
+    .card {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 7px 9px;
+      background: #ffffff;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .card.top-blue { border-top: 3px solid #2563eb; }
+    .card.top-cyan { border-top: 3px solid #0891b2; }
+    .card.top-emerald { border-top: 3px solid #059669; }
+    .card.top-purple { border-top: 3px solid #7c3aed; }
+    .card.top-red { border-top: 3px solid #dc2626; }
+    .card.top-amber { border-top: 3px solid #d97706; }
+    .card.top-pink { border-top: 3px solid #db2777; }
+    .card.top-slate { border-top: 3px solid #475569; }
+
+    .card-title {
+      font-weight: 700;
+      font-size: 9pt;
+      color: #0f172a;
+      margin-bottom: 2px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 5px;
+    }
+    .card-sub {
+      font-size: 7.4pt;
+      color: #64748b;
+      margin-bottom: 3px;
+    }
+    ul {
+      padding-left: 14px;
+      margin: 2px 0;
+      color: #334155;
+    }
+    li {
+      margin-bottom: 2px;
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 4px 0 6px 0;
+      font-size: 7.9pt;
+    }
+    thead th {
+      background: linear-gradient(90deg, #2563eb 0%, #4f46e5 100%);
+      color: #ffffff;
+      text-align: left;
+      padding: 4.5px 7px;
+      font-weight: 600;
+    }
+    thead th:first-child { border-radius: 5px 0 0 0; }
+    thead th:last-child { border-radius: 0 5px 0 0; }
+    tbody td {
+      padding: 3px 6.5px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: top;
+      color: #334155;
+      line-height: 1.3;
+    }
+    tbody tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+    code {
+      font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      font-size: 8.1pt;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 1px 4px;
+      border-radius: 4px;
+      border: 1px solid #e2e8f0;
+    }
+    .tree {
+      font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      font-size: 7.9pt;
+      line-height: 1.45;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 9px 12px;
+      border-radius: 8px;
+      white-space: pre;
+      margin: 6px 0;
+    }
+
+    /* Gradient banner for Future Work */
+    .banner {
+      background: linear-gradient(120deg, #4338ca 0%, #7c3aed 55%, #db2777 100%);
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 11px 14px;
+      margin: 6px 0 10px 0;
+    }
+    .banner h2 {
+      font-size: 13pt;
+      font-weight: 800;
+      margin-bottom: 3px;
+    }
+    .banner p {
+      color: #f1f5f9;
+      font-size: 8.9pt;
+      margin: 0;
+    }
+
+    /* Status badges */
+    .badge {
+      display: inline-block;
+      font-size: 7.3pt;
+      font-weight: 700;
+      padding: 1.5px 6px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+    .b-ok { background: #d1fae5; color: #065f46; }
+    .b-part { background: #fef3c7; color: #92400e; }
+    .b-v3 { background: #ede9fe; color: #5b21b6; }
+    .b-out { background: #fee2e2; color: #991b1b; }
+
+    /* Layers */
+    .layer {
+      border-radius: 9px;
+      padding: 8px 12px;
+      color: #ffffff;
+      margin-bottom: 7px;
+    }
+    .layer-1 { background: linear-gradient(90deg, #db2777 0%, #f472b6 100%); }
+    .layer-2 { background: linear-gradient(90deg, #4f46e5 0%, #7c3aed 100%); }
+    .layer-3 { background: linear-gradient(90deg, #0284c7 0%, #22d3ee 100%); }
+    .layer .lt { font-weight: 700; font-size: 9.6pt; margin-bottom: 2px; }
+    .layer .ld { font-size: 8.4pt; opacity: 0.96; }
+
+    /* Demo steps */
+    .step-row {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      margin-bottom: 3.5px;
+    }
+    .step-circle {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: #2563eb;
+      color: #fff;
+      font-size: 7.8pt;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .step-box {
+      flex: 1;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 3.5px 8px;
+      background: #f8fafc;
+      font-size: 8.2pt;
+    }
+    .step-box strong { color: #0f172a; }
+
+    /* Conclusion */
+    .conclusion {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #312e81 100%);
+      color: #f8fafc;
+      border-radius: 9px;
+      padding: 9px 13px;
+      margin-top: 6px;
+    }
+    .conclusion h3 { color: #ffffff; margin: 0 0 3px 0; font-size: 10.2pt; }
+    .conclusion p { color: #cbd5e1; font-size: 8.2pt; margin-bottom: 3px; }
+    .conclusion .small-note {
+      border-top: 1px solid rgba(148, 163, 184, 0.3);
+      padding-top: 4px;
+      margin-top: 4px;
+      font-size: 7.6pt;
+      color: #94a3b8;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== PAGE 1 : COVER ==================== -->
+  <div class="cover">
+    <div class="cover-graph">
+      <svg width="260" height="200" viewBox="0 0 260 200" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="gCyan" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#22d3ee"/>
+            <stop offset="100%" stop-color="#0891b2"/>
+          </radialGradient>
+        </defs>
+        <!-- Edges -->
+        <line x1="130" y1="38" x2="55" y2="86" stroke="#818cf8" stroke-width="2.4"/>
+        <line x1="130" y1="38" x2="205" y2="86" stroke="#818cf8" stroke-width="2.4"/>
+        <line x1="130" y1="38" x2="130" y2="96" stroke="#22d3ee" stroke-width="2.8"/>
+        <line x1="55" y1="86" x2="88" y2="152" stroke="#818cf8" stroke-width="2.4"/>
+        <line x1="130" y1="96" x2="88" y2="152" stroke="#22d3ee" stroke-width="2.8"/>
+        <line x1="130" y1="96" x2="172" y2="152" stroke="#f472b6" stroke-width="2.2" stroke-dasharray="5,5"/>
+        <line x1="205" y1="86" x2="172" y2="152" stroke="#fb7185" stroke-width="2.4" stroke-dasharray="5,4"/>
+        <line x1="88" y1="152" x2="172" y2="152" stroke="#818cf8" stroke-width="2.4"/>
+        <!-- Nodes -->
+        <circle cx="130" cy="38" r="24" fill="none" stroke="#67e8f9" stroke-width="1.8" opacity="0.65"/>
+        <circle cx="130" cy="38" r="18" fill="url(#gCyan)"/>
+        <circle cx="55" cy="86" r="14" fill="#8b5cf6"/>
+        <circle cx="205" cy="86" r="14" fill="#8b5cf6"/>
+        <circle cx="130" cy="96" r="12" fill="#f472b6"/>
+        <circle cx="88" cy="152" r="13" fill="#22c55e"/>
+        <circle cx="172" cy="152" r="17" fill="none" stroke="#fda4af" stroke-width="1.6" stroke-dasharray="4,4"/>
+        <circle cx="172" cy="152" r="12" fill="#fb7185"/>
+        <!-- Mini labels -->
+        <text x="130" y="42" text-anchor="middle" fill="#082f49" font-size="7.5" font-weight="800" font-family="sans-serif">R1</text>
+        <text x="55" y="89" text-anchor="middle" fill="#fff" font-size="7" font-weight="700" font-family="sans-serif">SW-A</text>
+        <text x="205" y="89" text-anchor="middle" fill="#fff" font-size="7" font-weight="700" font-family="sans-serif">SW-B</text>
+        <text x="130" y="99" text-anchor="middle" fill="#fff" font-size="7" font-weight="700" font-family="sans-serif">SW-C</text>
+        <text x="88" y="155" text-anchor="middle" fill="#052e16" font-size="7" font-weight="800" font-family="sans-serif">SRV</text>
+        <text x="172" y="155" text-anchor="middle" fill="#4c0519" font-size="7" font-weight="800" font-family="sans-serif">PC</text>
+      </svg>
+    </div>
+
+    <div>
+      <div class="cover-badge">Cahier des charges · V2.0 (Révisé)</div>
+      <div class="cover-title">NetRescue<br><span class="accent">Analyser</span></div>
+      <div class="cover-subtitle">
+        Spécification fonctionnelle et technique alignée sur le dépôt réel —
+        simulateur pédagogique de réseaux informatiques, routage, pannes et diagnostic en C99.
+      </div>
+      <div class="cover-note">
+        ✓ Aligné sur l'implémentation modulaire actuelle (<code>include/</code>, <code>src/</code>, <code>Makefile</code>) + feuille de route V3.0
+      </div>
+
+      <div class="cover-authors">
+        <span class="label">Les concepteurs :</span>
+        <span class="author-pill">Bolbeba Hentati</span>
+        <span class="author-pill">Mohamed Yassin Krichen</span>
+      </div>
+
+      <div class="cover-meta">
+        <div>
+          <div class="k">Langage</div>
+          <div class="v">C99 (GCC)</div>
+        </div>
+        <div>
+          <div class="k">Interface actuelle</div>
+          <div class="v">Console (CLI)</div>
+        </div>
+        <div>
+          <div class="k">Architecture</div>
+          <div class="v">Modulaire (7 modules)</div>
+        </div>
+        <div>
+          <div class="k">Version</div>
+          <div class="v">V2.0 · Déc. 2026</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PAGE 2 : CONTEXTE & ÉVOLUTION V1 -> V2 ==================== -->
+  <div class="section">
+    <div class="sec-head">
+      <span class="sec-num">1</span>
+      <span class="sec-title">Présentation générale</span>
+    </div>
+    <div class="callout">
+      <strong>NetRescue Analyser</strong> est une application console pédagogique développée en <strong>langage C (norme C99)</strong> permettant de créer, afficher, analyser, sauvegarder et diagnostiquer un réseau informatique virtuel modélisé par un <strong>graphe pondéré non orienté</strong>.
+    </div>
+    <p>
+      Les équipements (routeurs, commutateurs, ordinateurs, serveurs et imprimantes) correspondent aux <strong>sommets</strong> du graphe, les câbles aux <strong>arêtes</strong>, et les latences (exprimées en millisecondes, de <code>1</code> à <code>999 ms</code>) aux <strong>poids</strong>.
+    </p>
+    <p>
+      Ce document <strong>V2.0</strong> remplace fonctionnellement la vision exploratoire V1.0 pour refléter fidèlement le code présent dans le dépôt GitHub, tout en conservant le document initial (<code>NetRescue_Analyzer_Cahier_des_charge.pdf</code>) comme trace de la conception initiale. Il distingue clairement ce qui est <strong>implémenté et validé aujourd'hui</strong> de ce qui relève des <strong>évolutions futures (feuille de route V3.0)</strong>.
+    </p>
+    <div class="pills">
+      <span class="pill done">✓ C99 modulaire</span>
+      <span class="pill done">✓ Matrice d'adjacence 20×20</span>
+      <span class="pill done">✓ BFS &amp; Dijkstra</span>
+      <span class="pill done">✓ Simulation de pannes</span>
+      <span class="pill done">✓ Diagnostic automatique</span>
+      <span class="pill done">✓ Persistance network.txt</span>
+      <span class="pill planned">→ Perspectives V3.0 (Raylib, DFS, Résilience)</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="sec-head">
+      <span class="sec-num">2</span>
+      <span class="sec-title">Évolution par rapport à la V1.0</span>
+    </div>
+    <p>
+      Comme annoncé en conclusion du cahier des charges V1.0 (<em>« Ce cahier des charges est susceptible d'être modifié et amélioré au cours de l'évolution du projet »</em>), le périmètre a été recentré sur un noyau C99 fiable, modulaire et démontrable sans erreur de compilation.
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:22%">Aspect</th>
+          <th style="width:27%">Cahier des charges V1.0</th>
+          <th style="width:33%">Implémentation réelle (V2.0)</th>
+          <th style="width:18%">Statut</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Nom du projet</strong></td>
+          <td>NetRescue <em>Analyzer</em></td>
+          <td>NetRescue <em>Analyser</em> (aligné code &amp; README)</td>
+          <td><span class="badge b-ok">Harmonisé</span></td>
+        </tr>
+        <tr>
+          <td><strong>Interface utilisateur</strong></td>
+          <td>Interface graphique Raylib</td>
+          <td>Application console interactive à menus (10 entrées)</td>
+          <td><span class="badge b-v3">Raylib → V3.0</span></td>
+        </tr>
+        <tr>
+          <td><strong>Structure de données</strong></td>
+          <td>Listes d'adjacence &amp; allocation dynamique</td>
+          <td>Matrice d'adjacence statique <code>20×20</code> (poids négatifs = panne)</td>
+          <td><span class="badge b-part">Simplifié</span></td>
+        </tr>
+        <tr>
+          <td><strong>Équipements</strong></td>
+          <td>ID, nom, type (4 types), adresse IP</td>
+          <td>Nom, type (5 types : + <em>Imprimante</em>), état <code>online</code></td>
+          <td><span class="badge b-part">IP → V3.0</span></td>
+        </tr>
+        <tr>
+          <td><strong>Algorithmes</strong></td>
+          <td>Recherche linéaire, BFS, DFS, Dijkstra</td>
+          <td>Recherche linéaire, BFS (file), Dijkstra (sélection linéaire)</td>
+          <td><span class="badge b-v3">DFS → V3.0</span></td>
+        </tr>
+        <tr>
+          <td><strong>Diagnostic &amp; pannes</strong></td>
+          <td>Simulation + diagnostic + rapport</td>
+          <td>Appareils/câbles, score de connectivité, barre, état global</td>
+          <td><span class="badge b-ok">Implémenté</span></td>
+        </tr>
+        <tr>
+          <td><strong>Persistance fichiers</strong></td>
+          <td>Non spécifiée</td>
+          <td>Sauvegarde/chargement <code>network.txt</code> avec validation complète</td>
+          <td><span class="badge b-ok">Ajouté</span></td>
+        </tr>
+        <tr>
+          <td><strong>Architecture code</strong></td>
+          <td>Modulaire</td>
+          <td><code>include/</code> (7 headers), <code>src/</code> (7 fichiers), <code>Makefile</code></td>
+          <td><span class="badge b-ok">Implémenté</span></td>
+        </tr>
+        <tr>
+          <td><strong>Modules avancés</strong></td>
+          <td>Recovery, PNI, Challenge Mode, History</td>
+          <td>Planifiés dans la feuille de route V3.0</td>
+          <td><span class="badge b-v3">Feuille de route</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="callout info">
+      <strong>Justification technique de la matrice 20×20 :</strong> pour un outil pédagogique limité à 20 équipements, une matrice <code>int matrix[20][20]</code> n'occupe que <strong>1,6 Ko</strong>, offre un accès aux arêtes en <strong>O(1)</strong>, évite les risques de fuites mémoire et permet d'encoder les câbles en panne par des valeurs négatives tout en conservant leur latence d'origine.
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="sec-head">
+      <span class="sec-num">3</span>
+      <span class="sec-title">Problématique et objectifs</span>
+    </div>
+    <p>Dans un réseau informatique, la panne d'un commutateur, d'un routeur ou d'un câble peut isoler plusieurs machines. Le simulateur répond à six objectifs concrets :</p>
+    <div class="grid-3">
+      <div class="card top-blue"><div class="card-title">01 · Modéliser</div>Construire virtuellement des équipements et des liaisons pondérées en ms.</div>
+      <div class="card top-cyan"><div class="card-title">02 · Connectivité</div>Vérifier si deux appareils peuvent encore communiquer via les liens actifs.</div>
+      <div class="card top-purple"><div class="card-title">03 · Routage</div>Comparer le chemin minimal en <strong>sauts</strong> (BFS) et en <strong>latence</strong> (Dijkstra).</div>
+      <div class="card top-red"><div class="card-title">04 · Pannes</div>Désactiver/restaurer un équipement ou couper un câble sans détruire la topologie.</div>
+      <div class="card top-amber"><div class="card-title">05 · Diagnostic</div>Mesurer l'accessibilité, lister les câbles coupés et calculer un taux de santé.</div>
+      <div class="card top-emerald"><div class="card-title">06 · Persistance</div>Sauvegarder et recharger une topologie de façon sûre depuis <code>network.txt</code>.</div>
+    </div>
+  </div>
+
+  <!-- ==================== PAGE 3 : FONCTIONNALITÉS IMPLÉMENTÉES ==================== -->
+  <div class="section page-break">
+    <div class="sec-head">
+      <span class="sec-num">4</span>
+      <span class="sec-title">Fonctionnalités implémentées (V2.0)</span>
+    </div>
+    <p>Le programme actuel couvre <strong>7 modules fonctionnels</strong> directement accessibles depuis le menu principal console.</p>
+
+    <div class="grid-2">
+      <div class="card top-blue">
+        <div class="card-title">4.1 · Constructeur de réseau <span class="badge b-ok">Implémenté</span></div>
+        <div class="card-sub"><code>src/network.c</code> · <code>include/network.h</code></div>
+        <ul>
+          <li>Créer un nouveau réseau nommé (sans espaces, max 29 caractères).</li>
+          <li>Ajouter / supprimer / afficher les équipements (IDs réindexés automatiquement lors d'une suppression).</li>
+          <li>5 types supportés : <strong>Routeur</strong> (1), <strong>Commutateur</strong> (2), <strong>Ordinateur</strong> (3), <strong>Serveur</strong> (4), <strong>Imprimante</strong> (5).</li>
+          <li>Ajouter, modifier ou supprimer une connexion symétrique (<code>1–999 ms</code>).</li>
+          <li>Afficher les connexions et la <strong>matrice d'adjacence pondérée</strong>.</li>
+        </ul>
+      </div>
+
+      <div class="card top-purple">
+        <div class="card-title">4.2 · Centre de recherche de chemins <span class="badge b-ok">Implémenté</span></div>
+        <div class="card-sub"><code>src/algorithms.c</code> · <code>include/algorithms.h</code></div>
+        <ul>
+          <li>Tester la connectivité entre deux équipements (via <code>bfs</code>).</li>
+          <li><strong>BFS</strong> (parcours en largeur avec file tableau) : chemin avec le <strong>moins de sauts</strong>.</li>
+          <li><strong>Dijkstra</strong> (sélection linéaire) : chemin de <strong>latence totale minimale</strong>.</li>
+          <li><strong>Comparaison côte à côte</strong> : sauts, latence, gain en ms et réduction en %.</li>
+          <li>Reconstruction du chemin partagée (<code>buildPath</code>) et filtrage des liens indisponibles (<code>isAvailable</code>).</li>
+        </ul>
+      </div>
+
+      <div class="card top-red">
+        <div class="card-title">4.3 · Simulation de pannes &amp; réparation <span class="badge b-ok">Implémenté</span></div>
+        <div class="card-sub"><code>src/diagnostics.c</code> · <code>include/diagnostics.h</code></div>
+        <ul>
+          <li>Désactiver / réactiver un appareil (<code>online = 0</code> ou <code>1</code>).</li>
+          <li>Simuler la coupure d'un câble (<code>-abs(weight)</code> : la latence d'origine est conservée).</li>
+          <li>Restaurer un câble spécifique ou <strong>tout le réseau en une commande</strong>.</li>
+          <li>Les connexions définitivement supprimées (<code>0</code>) restent absentes.</li>
+        </ul>
+      </div>
+
+      <div class="card top-amber">
+        <div class="card-title">4.4 · Diagnostic automatique <span class="badge b-ok">Implémenté</span></div>
+        <div class="card-sub"><code>src/diagnostics.c</code> · <code>include/diagnostics.h</code></div>
+        <ul>
+          <li>Analyse d'accessibilité par <code>bfs</code> depuis un appareil de référence choisi.</li>
+          <li>Liste des appareils <code>ACCESSIBLE</code> / <code>INACCESSIBLE</code> et des câbles en panne.</li>
+          <li>Barre de santé visuelle (<code>healthBar</code>) et <strong>taux de connectivité (%)</strong>.</li>
+          <li>État global automatique : <code>BON ETAT</code> (100% &amp; 0 panne), <code>AVERTISSEMENT</code> (≥75%), <code>DEGRADE</code> (≥50%), <code>CRITIQUE</code> (&lt;50%).</li>
+          <li>Recommandations contextuelles (réactiver référence, appareils hors ligne, câbles, zones isolées).</li>
+        </ul>
+      </div>
+
+      <div class="card top-emerald">
+        <div class="card-title">4.5 · Sauvegarde &amp; chargement <span class="badge b-ok">Implémenté</span></div>
+        <div class="card-sub"><code>src/storage.c</code> · <code>include/storage.h</code></div>
+        <ul>
+          <li>Sauvegarde au format texte lisible dans <code>network.txt</code> (nom, nombre, équipements, matrice).</li>
+          <li>Chargement sécurisé dans une structure <code>Network</code> temporaire : un fichier corrompu n'écrase jamais le réseau actif.</li>
+          <li>Validation stricte des entiers (<code>readFileInt</code>), des noms (<code>validFileName</code>) et de la symétrie de la matrice.</li>
+        </ul>
+      </div>
+
+      <div class="card top-cyan">
+        <div class="card-title">4.6 · Réseau de démonstration &amp; Saisie sûre <span class="badge b-ok">Implémenté</span></div>
+        <div class="card-sub"><code>src/storage.c</code> · <code>src/ui.c</code></div>
+        <ul>
+          <li>Chargement immédiat de <strong>UniversityLab</strong> (7 appareils, 7 liens) avec schéma ASCII.</li>
+          <li>Démontre le cas pédagogique phare : BFS (2 sauts, <strong>90 ms</strong>) vs Dijkstra (3 sauts, <strong>20 ms</strong>, soit <strong>−77,78%</strong>).</li>
+          <li>Aucune utilisation de <code>scanf</code> : entrées protégées par <code>fgets</code>, <code>strtol</code>, <code>errno</code> et vidage de tampon.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Menu principal de l'application</h3>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:12%">Choix</th>
+          <th style="width:38%">Action (console)</th>
+          <th style="width:12%">Choix</th>
+          <th style="width:38%">Action (console)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>[1]</code></td><td>Créer un nouveau réseau</td><td><code>[6]</code></td><td>Lancer un diagnostic du réseau</td></tr>
+        <tr><td><code>[2]</code></td><td>Gérer les appareils (ajouter, supprimer, lister)</td><td><code>[7]</code></td><td>Simulation de pannes et réparation</td></tr>
+        <tr><td><code>[3]</code></td><td>Gérer les connexions &amp; matrice</td><td><code>[8]</code></td><td>Charger le réseau de démonstration</td></tr>
+        <tr><td><code>[4]</code></td><td>Afficher le réseau complet</td><td><code>[9]</code></td><td>Sauvegarder le réseau (<code>network.txt</code>)</td></tr>
+        <tr><td><code>[5]</code></td><td>Centre de recherche de chemins (BFS / Dijkstra)</td><td><code>[10]</code> / <code>[0]</code></td><td>Charger un réseau sauvegardé / Quitter</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ==================== PAGE 4 : ARCHITECTURE TECHNIQUE ==================== -->
+  <div class="section page-break">
+    <div class="sec-head">
+      <span class="sec-num">5</span>
+      <span class="sec-title">Architecture technique &amp; modulaire</span>
+    </div>
+    <p>
+      Le code source (précédemment regroupé dans un seul fichier de ~1 866 lignes) a été refactorisé en une <strong>architecture C99 modulaire</strong> séparant les interfaces publiques (<code>include/</code>) des implémentations (<code>src/</code>). Cette séparation facilite la lecture, la soutenance et une future greffe d'interface graphique (Raylib) sans réécrire le moteur.
+    </p>
+
+    <div class="layer layer-1">
+      <div class="lt">5.1 · Couche présentation &amp; interaction — <code>ui.c</code>, <code>menus.c</code>, <code>main.c</code></div>
+      <div class="ld">Affichage structuré (logo, titres, lignes), validation robuste des entrées clavier, boucle principale et sous-menus.</div>
+    </div>
+    <div class="layer layer-2">
+      <div class="lt">5.2 · Couche logique métier &amp; algorithmes — <code>network.c</code>, <code>algorithms.c</code>, <code>diagnostics.c</code></div>
+      <div class="ld">Gestion CRUD des nœuds/arêtes, recherche de chemins (BFS, Dijkstra, comparaison), simulation de pannes et diagnostic automatique.</div>
+    </div>
+    <div class="layer layer-3">
+      <div class="lt">5.3 · Couche données &amp; persistance — <code>types.h</code>, <code>storage.c</code></div>
+      <div class="ld">Structures <code>Device</code>, <code>Network</code>, <code>PathResult</code>, constantes globales, sérialisation/validation <code>network.txt</code> et jeu de démonstration.</div>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <h3>Arborescence de <code>01-CODE SOURCE/</code></h3>
+        <div class="tree">01-CODE SOURCE/
+├── include/
+│   ├── types.h        (constantes &amp; structs)
+│   ├── ui.h           (affichage &amp; saisie)
+│   ├── network.h      (appareils &amp; connexions)
+│   ├── algorithms.h   (BFS, Dijkstra, comparaison)
+│   ├── diagnostics.h  (diagnostic &amp; pannes)
+│   ├── storage.h      (network.txt &amp; démo)
+│   └── menus.h        (sous-menus)
+├── src/
+│   ├── main.c         (point d'entrée)
+│   ├── ui.c
+│   ├── network.c
+│   ├── algorithms.c
+│   ├── diagnostics.c
+│   ├── storage.c
+│   └── menus.c
+├── Makefile           (make / run / clean)
+└── network.txt        (topologie d'exemple)</div>
+      </div>
+      <div>
+        <h3>Structures &amp; constantes clés (<code>types.h</code>)</h3>
+        <table>
+          <thead><tr><th>Symbole</th><th>Valeur / Rôle</th></tr></thead>
+          <tbody>
+            <tr><td><code>MAX_DEVICES</code></td><td><code>20</code> sommets maximum</td></tr>
+            <tr><td><code>MAX_NAME</code></td><td><code>30</code> octets (29 caractères utiles)</td></tr>
+            <tr><td><code>MAX_LATENCY</code></td><td><code>999</code> ms par lien</td></tr>
+            <tr><td><code>INF</code></td><td><code>1 000 000</code> (distance initiale Dijkstra)</td></tr>
+            <tr><td><code>SAVE_FILE</code></td><td><code>"network.txt"</code></td></tr>
+            <tr><td><code>Device</code></td><td><code>name</code>, <code>type</code> (1–5), <code>online</code> (0/1)</td></tr>
+            <tr><td><code>Network</code></td><td><code>name</code>, <code>devices[20]</code>, <code>matrix[20][20]</code>, <code>count</code></td></tr>
+            <tr><td><code>PathResult</code></td><td><code>path[20]</code>, <code>length</code>, <code>latency</code>, <code>found</code></td></tr>
+          </tbody>
+        </table>
+        <p style="font-size:8.2pt; color:#475569;">
+          <strong>Compilation :</strong> <code>make</code> ou <code>gcc -std=c99 -Wall -Wextra -Iinclude src/*.c -o netrescue_fr</code> (0 erreur, 0 avertissement).
+        </p>
+      </div>
+    </div>
+
+    <div class="sec-head" style="margin-top:10px;">
+      <span class="sec-num">6</span>
+      <span class="sec-title">Algorithmes &amp; complexité</span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:20%">Concept / Algo</th>
+          <th style="width:30%">Rôle dans NetRescue</th>
+          <th style="width:26%">Implémentation actuelle</th>
+          <th style="width:24%">Complexité</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Graphe pondéré</strong></td><td>Modélisation du réseau non orienté</td><td>Matrice symétrique <code>20×20</code></td><td>Espace : <code>O(V²)</code></td></tr>
+        <tr><td><strong>Recherche linéaire</strong></td><td>Unicité des noms &amp; sélection min</td><td>Boucles <code>for</code> sur <code>0..count-1</code></td><td>Temps : <code>O(V)</code></td></tr>
+        <tr><td><strong>BFS + File</strong></td><td>Connectivité &amp; moins de sauts</td><td>File tableau <code>queue[MAX_DEVICES]</code></td><td>Temps : <code>O(V²)</code></td></tr>
+        <tr><td><strong>Dijkstra</strong></td><td>Chemin de latence minimale</td><td>Sélection linéaire, poids &gt; 0</td><td>Temps : <code>O(V²)</code></td></tr>
+        <tr><td><strong>Reconstruction</strong></td><td>Afficher le chemin &amp; la latence</td><td>Tableau <code>previous[]</code> inversé</td><td>Temps : <code>O(V)</code></td></tr>
+        <tr><td><strong>Diagnostic</strong></td><td>Accessibilité &amp; état global</td><td>Appel répété de <code>bfs</code> depuis réf.</td><td>Temps : <code>O(V³)</code> (V ≤ 20)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ==================== PAGE 5 : FEUILLE DE ROUTE / AMÉLIORATIONS FUTURES ==================== -->
+  <div class="section page-break">
+    <div class="sec-head">
+      <span class="sec-num">7</span>
+      <span class="sec-title">Améliorations futures &amp; feuille de route (V3.0+)</span>
+    </div>
+
+    <div class="banner">
+      <h2>Perspectives d'évolution — De la V2.0 console à la plateforme V3.0</h2>
+      <p>Les fonctionnalités ambitieuses imaginées en V1.0 et identifiées dans le README sont conservées ci-dessous sous forme de feuille de route structurée, priorisée par valeur pédagogique et facilité d'intégration grâce à l'architecture modulaire.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card top-pink">
+        <div class="card-title">P1 · Interface graphique Raylib <span class="badge b-v3">V3.0</span></div>
+        <div class="card-sub">Remplacer la couche console sans toucher aux modules C métier</div>
+        <ul>
+          <li>Affichage des équipements sous forme de nœuds cliquables et déplaçables.</li>
+          <li>Liaisons colorées selon l'état (actif, en panne, chemin sélectionné).</li>
+          <li>Animation simple de parcours BFS / Dijkstra entre source et destination.</li>
+          <li>Info-bulles détaillées (type, état, latence, future adresse IP).</li>
+        </ul>
+      </div>
+
+      <div class="card top-purple">
+        <div class="card-title">P2 · DFS &amp; composantes connexes <span class="badge b-v3">Court terme</span></div>
+        <div class="card-sub">Compléter <code>src/algorithms.c</code></div>
+        <ul>
+          <li>Implémenter le parcours en profondeur (<strong>DFS</strong>) récursif/itératif.</li>
+          <li>Identifier automatiquement le nombre de <strong>composantes connexes</strong> (sous-réseaux isolés après une panne).</li>
+          <li>Lister précisément chaque îlot de machines déconnectées dans le rapport de diagnostic.</li>
+        </ul>
+      </div>
+
+      <div class="card top-cyan">
+        <div class="card-title">P3 · Mémoire dynamique &amp; listes d'adjacence <span class="badge b-v3">Moyen terme</span></div>
+        <div class="card-sub">Lever la limite <code>MAX_DEVICES = 20</code></div>
+        <ul>
+          <li>Remplacer la matrice statique par des <strong>listes chaînées d'adjacence</strong> (ou tableaux dynamiques).</li>
+          <li>Ajouter une file de priorité (tas binaire) pour passer Dijkstra en <strong>O((V + E) log V)</strong>.</li>
+          <li>Gérer proprement <code>malloc</code> / <code>free</code> avec vérification sous Valgrind (zéro fuite mémoire).</li>
+        </ul>
+      </div>
+
+      <div class="card top-emerald">
+        <div class="card-title">P4 · Rétablissement assisté (Network Recovery) <span class="badge b-v3">Moyen terme</span></div>
+        <div class="card-sub">Aller plus loin que le diagnostic descriptif</div>
+        <ul>
+          <li>Proposer automatiquement un <strong>chemin alternatif</strong> lorsqu'une liaison tombe.</li>
+          <li>Suggérer les réparations prioritaires (câble ou routeur rétablissant le plus de machines).</li>
+          <li>Permettre à l'utilisateur d'appliquer la recommandation puis de retester la connectivité.</li>
+        </ul>
+      </div>
+
+      <div class="card top-amber">
+        <div class="card-title">P5 · Predictive Network Intelligence <span class="badge b-v3">Long terme</span></div>
+        <div class="card-sub">Analyse de résilience par simulation algorithmique</div>
+        <ul>
+          <li><strong>Détection des éléments critiques</strong> (points d'articulation / ponts).</li>
+          <li><strong>Simulation « What-If »</strong> : tester une panne hypothétique sur une copie du graphe sans modifier la topologie active.</li>
+          <li><strong>Score de résilience</strong> global et recommandations de liens redondants.</li>
+        </ul>
+      </div>
+
+      <div class="card top-slate">
+        <div class="card-title">P6 · Historique, Défis &amp; Modèle IP <span class="badge b-v3">Long terme</span></div>
+        <div class="card-sub">Enrichir la pédagogie et la traçabilité</div>
+        <ul>
+          <li><strong>Historique des événements</strong> (horodatage des ajouts, pannes, réparations).</li>
+          <li><strong>Mode Défi</strong> (scénarios guidés à résoudre avec score).</li>
+          <li>Ajout d'un champ <strong>adresse IP</strong> optionnel et support des <strong>noms avec espaces</strong> via échappement ou format CSV/JSON.</li>
+          <li>Tests unitaires automatisés (<code>assert</code> / CTest) et pipeline CI GitHub Actions.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Tableau récapitulatif des priorités de développement</h3>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:12%">Priorité</th>
+          <th style="width:28%">Amélioration</th>
+          <th style="width:36%">Module impacté</th>
+          <th style="width:24%">Bénéfice principal</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Haute</strong></td><td>DFS &amp; composantes connexes</td><td><code>algorithms.c</code>, <code>diagnostics.c</code></td><td>Détection exacte des îlots isolés</td></tr>
+        <tr><td><strong>Haute</strong></td><td>Tests unitaires &amp; CI</td><td><code>tests/</code> (nouveau)</td><td>Fiabilité prouvée à chaque commit</td></tr>
+        <tr><td><strong>Moyenne</strong></td><td>Historique des événements</td><td><code>history.c</code> (nouveau)</td><td>Traçabilité complète d'un incident</td></tr>
+        <tr><td><strong>Moyenne</strong></td><td>Détection critique / What-If</td><td><code>diagnostics.c</code></td><td>Analyse proactive de résilience</td></tr>
+        <tr><td><strong>Moyenne</strong></td><td>Rétablissement assisté</td><td><code>diagnostics.c</code>, <code>menus.c</code></td><td>Aide à la décision après panne</td></tr>
+        <tr><td><strong>Long terme</strong></td><td>Listes d'adjacence + tas</td><td><code>types.h</code>, <code>network.c</code>, <code>algorithms.c</code></td><td>Réseau extensible sans limite de 20</td></tr>
+        <tr><td><strong>Long terme</strong></td><td>Interface graphique Raylib</td><td><code>ui.c</code>, <code>menus.c</code> (nouvelle couche)</td><td>Visualisation interactive &amp; animations</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ==================== PAGE 6 : DÉMO, TESTS, LIMITES & CONCLUSION ==================== -->
+  <div class="section page-break">
+    <div class="sec-head">
+      <span class="sec-num">8</span>
+      <span class="sec-title">Scénario de démonstration officiel (soutenance)</span>
+    </div>
+    <p>Ce scénario s'appuie sur le réseau intégré <strong>UniversityLab</strong> (menu <code>8</code>) et met en évidence toutes les fonctionnalités implémentées en moins de 3 minutes :</p>
+    <div class="step-row"><span class="step-circle">1</span><div class="step-box"><strong>Charger le réseau (<code>8</code>) :</strong> 7 appareils (<code>Router1</code>, <code>SwitchA/B/C</code>, <code>Server1</code>, <code>PC1</code>, <code>PC2</code>) et 7 liaisons pondérées.</div></div>
+    <div class="step-row"><span class="step-circle">2</span><div class="step-box"><strong>Afficher le réseau (<code>4</code>) :</strong> montrer les appareils, les connexions et la matrice d'adjacence symétrique.</div></div>
+    <div class="step-row"><span class="step-circle">3</span><div class="step-box"><strong>Comparer BFS &amp; Dijkstra (<code>5 → 4 → 1 → 5</code>) :</strong> BFS trouve <code>Router1 → SwitchA → Server1</code> (2 sauts, <strong>90 ms</strong>) ; Dijkstra trouve <code>Router1 → SwitchB → SwitchC → Server1</code> (3 sauts, <strong>20 ms</strong>), soit <strong>−77,78%</strong> de latence.</div></div>
+    <div class="step-row"><span class="step-circle">4</span><div class="step-box"><strong>Simuler une première panne (<code>7 → 1 → 3</code>) :</strong> désactiver <code>SwitchB</code>. Dijkstra bascule automatiquement sur <code>SwitchA</code> (90 ms).</div></div>
+    <div class="step-row"><span class="step-circle">5</span><div class="step-box"><strong>Simuler une isolation (<code>7 → 1 → 2</code>) :</strong> désactiver <code>SwitchA</code> ; <code>Server1</code> devient inaccessible.</div></div>
+    <div class="step-row"><span class="step-circle">6</span><div class="step-box"><strong>Diagnostiquer (<code>6 → 1</code>) :</strong> observer la barre de santé (<strong>33,3%</strong>, état <code>CRITIQUE</code>) et les recommandations.</div></div>
+    <div class="step-row"><span class="step-circle">7</span><div class="step-box"><strong>Restaurer &amp; valider (<code>7 → 5</code> puis <code>6 → 1</code>) :</strong> retour à <strong>100%</strong> (<code>BON ETAT</code>).</div></div>
+    <div class="step-row"><span class="step-circle">8</span><div class="step-box"><strong>Sauvegarder (<code>9</code>) :</strong> écrire la topologie dans <code>network.txt</code> et montrer sa structure lisible.</div></div>
+
+    <div class="sec-head" style="margin-top:10px;">
+      <span class="sec-num">9</span>
+      <span class="sec-title">Exigences non fonctionnelles, tests &amp; limites</span>
+    </div>
+    <div class="grid-2">
+      <div class="card top-blue">
+        <div class="card-title">Exigences qualité respectées</div>
+        <ul>
+          <li><strong>Compilation stricte :</strong> <code>-std=c99 -Wall -Wextra</code>, 0 avertissement.</li>
+          <li><strong>Robustesse :</strong> validation de toutes les saisies clavier et fichiers via <code>fgets</code> + <code>strtol</code>.</li>
+          <li><strong>Modularité :</strong> 7 en-têtes / 7 sources, responsabilité unique par fichier.</li>
+          <li><strong>Portabilité :</strong> C99 standard uniquement (Linux, macOS, Windows).</li>
+        </ul>
+      </div>
+      <div class="card top-amber">
+        <div class="card-title">Limites assumées (V2.0)</div>
+        <ul>
+          <li>Maximum <strong>20 équipements</strong> par réseau.</li>
+          <li>Interface <strong>en ligne de commande</strong> uniquement.</li>
+          <li>Noms sans espaces (caractères alphanumériques, <code>_</code>, <code>-</code>).</li>
+          <li>Simulation pure : aucune capture réseau, aucun contrôle matériel, pas de pile TCP/IP réelle.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="sec-head" style="margin-top:10px;">
+      <span class="sec-num">10</span>
+      <span class="sec-title">Livrables actuels du dépôt</span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:32%">Dossier / Fichier</th>
+          <th style="width:52%">Contenu</th>
+          <th style="width:16%">Statut</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>01-CODE SOURCE/</code></td><td>Code modulaire C99 (<code>include/</code>, <code>src/</code>, <code>Makefile</code>, <code>network.txt</code>)</td><td><span class="badge b-ok">Complet</span></td></tr>
+        <tr><td><code>02-DOCUMENTATION/</code></td><td>Guide utilisateur, guide soutenance, explication du code, guide démo</td><td><span class="badge b-ok">Complet</span></td></tr>
+        <tr><td><code>03-EXECUTABLE/NetRescue.exe</code></td><td>Exécutable Windows précompilé</td><td><span class="badge b-ok">Fourni</span></td></tr>
+        <tr><td><code>04-PRESENTATION/</code></td><td>Support interactif HTML (notes intégrées) + export PDF</td><td><span class="badge b-ok">Complet</span></td></tr>
+        <tr><td><code>NetRescue_Analyzer_Cahier_des_charge.pdf</code></td><td>Cahier des charges initial (V1.0, conservé pour historique)</td><td><span class="badge b-part">Archive V1.0</span></td></tr>
+        <tr><td><code>NetRescue_Analyser_Cahier_des_charges_V2.pdf</code></td><td>Présent cahier des charges aligné sur le dépôt + roadmap V3.0</td><td><span class="badge b-ok">Actuel V2.0</span></td></tr>
+      </tbody>
+    </table>
+
+    <div class="conclusion">
+      <h3>Conclusion</h3>
+      <p>
+        <strong>NetRescue Analyser V2.0</strong> privilégie la solidité, la clarté et la maintenabilité : un noyau C99 modulaire sans avertissement de compilation, des algorithmes de graphes fiables (BFS et Dijkstra), une simulation de pannes non destructive, un diagnostic chiffré et une persistance validée.
+      </p>
+      <p>
+        La feuille de route V3.0 (DFS, mémoire dynamique, rétablissement assisté, analyse « What-If », historique et interface Raylib) s'appuie directement sur cette architecture découpée, garantissant une évolution progressive sans réécriture du cœur métier.
+      </p>
+      <div class="small-note">
+        Cahier des charges V2.0 — Bolbeba Hentati &amp; Mohamed Yassin Krichen · NetRescue Analyser · Décembre 2026
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
