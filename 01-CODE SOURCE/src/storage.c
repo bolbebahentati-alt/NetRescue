@@ -12,24 +12,19 @@
                     FILE MANAGEMENT
    ==================================================== */
 
-void saveNetwork(const Network *net)
+int writeNetworkFile(const Network *net, const char *filename)
 {
     FILE *file;
-
     int i;
     int j;
     int failed;
 
-    file = fopen(SAVE_FILE, "w");
+    file = fopen(filename, "w");
 
     if (file == NULL)
-    {
-        printf("[ERREUR] Impossible de creer le fichier de sauvegarde.\n");
-        return;
-    }
+        return 0;
 
     fprintf(file, "%s\n", net->name);
-
     fprintf(file, "%d\n", net->count);
 
     for (i = 0; i < net->count; i++)
@@ -43,9 +38,7 @@ void saveNetwork(const Network *net)
     for (i = 0; i < net->count; i++)
     {
         for (j = 0; j < net->count; j++)
-        {
             fprintf(file, "%d ", net->matrix[i][j]);
-        }
 
         fprintf(file, "\n");
     }
@@ -55,9 +48,15 @@ void saveNetwork(const Network *net)
     if (fclose(file) != 0)
         failed = 1;
 
-    if (failed)
-        printf("[ERREUR] Erreur lors de la sauvegarde.\n");
+    return !failed;
+}
 
+
+void saveNetwork(const Network *net)
+{
+    if (!writeNetworkFile(net, SAVE_FILE))
+        printf("[ERREUR] Erreur lors de la sauvegarde dans %s.\n",
+               SAVE_FILE);
     else
         printf("\n[SUCCES] Reseau sauvegarde dans %s.\n",
                SAVE_FILE);
