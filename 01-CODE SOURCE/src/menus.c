@@ -183,10 +183,11 @@ void failureMenu(Network *net)
         printf("[4] Restaurer un cable\n");
 
         printf("[5] Restaurer tout le reseau\n");
+        printf("[6] Plan de reparation recommande (guide)\n");
 
         printf("\n[0] Retour\n\n");
 
-        choice = readInt("Votre choix : ", 0, 5);
+        choice = readInt("Votre choix : ", 0, 6);
 
         switch (choice)
         {
@@ -208,6 +209,10 @@ void failureMenu(Network *net)
 
             case 5:
                 restoreNetwork(net);
+                break;
+
+            case 6:
+                smartRestore(net);
                 break;
         }
 
