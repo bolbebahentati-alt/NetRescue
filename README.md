@@ -27,8 +27,11 @@ You need a C99 compiler such as GCC. Run these commands from the repository root
 ```bash
 cd "01-CODE SOURCE"
 
-# Compile
-gcc -std=c99 -Wall -Wextra main_fr.c -o netrescue_fr
+# Using Make
+make
+
+# Or directly with GCC
+gcc -std=c99 -Wall -Wextra -Iinclude src/*.c -o netrescue_fr
 ```
 
 Then run `./netrescue_fr` (on Windows: `netrescue_fr.exe`).
@@ -75,7 +78,7 @@ The path with the fewest connections is not necessarily the fastest.
 ## 📁 Repository Structure
 
 ```text
-01-CODE SOURCE/     Source code (French version) and sample network.txt
+01-CODE SOURCE/     Modular C99 source (include/, src/, Makefile, network.txt)
 02-DOCUMENTATION/   User guide, code explanation, defence and demo guides (French)
 03-EXECUTABLE/      Windows executable
 04-PRESENTATION/    Slides (HTML and PDF)
