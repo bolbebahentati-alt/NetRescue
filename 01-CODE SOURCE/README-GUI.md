@@ -12,7 +12,7 @@ make run-gui
 ### Windows (w64devkit + Raylib)
 ```bash
 cd "01-CODE SOURCE"
-gcc -std=c99 -Wall -Wextra -Iinclude src/gui.c src/ui.c src/network.c src/algorithms.c src/storage.c -o NetRescueGUI.exe -lraylib -lopengl32 -lgdi32 -lwinmm
+gcc -std=c99 -Wall -Wextra -Iinclude src/gui.c src/ui.c src/network.c src/algorithms.c src/diagnostics.c src/storage.c -o NetRescueGUI.exe -lraylib -lopengl32 -lgdi32 -lwinmm
 ```
 
 > La version console reste inchangée : `make` / `make run`.

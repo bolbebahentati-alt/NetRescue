@@ -23,6 +23,7 @@
 #include "types.h"
 #include "network.h"
 #include "algorithms.h"
+#include "diagnostics.h"
 #include "storage.h"
 
 #define WIN_W 1200
@@ -326,6 +327,71 @@ static void restoreAll(void)
     reportImpact(before);
 }
 
+static int repairRef(void)
+{
+    if (mode == MODE_DIAG && src >= 0 && src < net.count)
+        return src;
+    if (selA >= 0 && selA < net.count)
+        return selA;
+    return 0;
+}
+
+static int getRecommendedRepair(RepairOption *out)
+{
+    RepairOption options[MAX_REPAIRS];
+    int ref = repairRef();
+    int count;
+
+    if (net.count < 2)
+        return 0;
+
+    count = buildRepairPlan(&net, ref, options, MAX_REPAIRS);
+
+    if (count <= 0)
+        return 0;
+
+    *out = options[0];
+    return 1;
+}
+
+static void repairRecommended(void)
+{
+    RepairOption opt;
+    PathResult beforePath = {0};
+    int ref = repairRef();
+    int before, after;
+    double beforeHealth, afterHealth;
+
+    if (!getRecommendedRepair(&opt))
+    {
+        logMsg("Aucune panne a reparer.");
+        return;
+    }
+
+    if (mode == MODE_BFS || mode == MODE_DIJKSTRA || mode == MODE_COMPARE)
+        beforePath = currentPath();
+
+    before = countReachable(&net, ref);
+    beforeHealth = before * 100.0 / (net.count - 1);
+
+    applyRepair(&net, opt);
+
+    after = countReachable(&net, ref);
+    afterHealth = after * 100.0 / (net.count - 1);
+
+    if (!opt.isCable)
+        logMsg("REPARATION #1 : %s reactive (%.1f%% -> %.1f%%).",
+               net.devices[opt.a].name, beforeHealth, afterHealth);
+    else
+        logMsg("REPARATION #1 : cable %s-%s repare (%.1f%% -> %.1f%%).",
+               net.devices[opt.a].name, net.devices[opt.b].name,
+               beforeHealth, afterHealth);
+
+    dirty = 1;
+    confirmAction = 0;
+    reportImpact(beforePath);
+}
+
 static int confirmed(int action)
 {
     if (!dirty || confirmAction == action)
@@ -453,34 +519,64 @@ static void drawGraph(void)
         }
     }
 
-    for (i = 0; i < net.count; i++)
     {
-        Color fill = net.devices[i].online ? typeColor(net.devices[i].type) : COL_OFFLINE;
-        const char *t = typeShort[net.devices[i].type - 1];
-        const char *name = net.devices[i].name;
-        int tw = MeasureText(t, 16);
-        int nw = MeasureText(name, 15);
+        RepairOption rec;
+        int hasRec = (mode == MODE_DIAG) && getRecommendedRepair(&rec);
+        float pulse = 0.5f + 0.5f * sinf((float)GetTime() * 5.0f);
 
-        if (mode == MODE_DIAG && net.devices[i].online && i != src &&
-            !bfs(&net, src, i).found)
-            fill = COL_UNREACH;
+        if (hasRec && rec.isCable)
+        {
+            DrawLineEx(pos[rec.a], pos[rec.b], 8.0f + pulse * 4.0f,
+                       Fade(COL_OK, 0.35f + 0.25f * pulse));
+        }
 
-        /* ombre legere */
-        DrawCircle((int)pos[i].x + 2, (int)pos[i].y + 3, RADIUS, (Color){15, 23, 42, 35});
+        for (i = 0; i < net.count; i++)
+        {
+            Color fill = net.devices[i].online ? typeColor(net.devices[i].type) : COL_OFFLINE;
+            const char *t = typeShort[net.devices[i].type - 1];
+            const char *name = net.devices[i].name;
+            int tw = MeasureText(t, 16);
+            int nw = MeasureText(name, 15);
+            int isRecNode = hasRec && !rec.isCable && rec.a == i;
 
-        /* anneau de selection */
-        if (i == selA)
-            DrawCircleV(pos[i], RADIUS + 6.0f, GOLD);
-        else if (i == selB)
-            DrawCircleV(pos[i], RADIUS + 6.0f, COL_UNREACH);
-        else if (mode == MODE_DIAG && i == src)
-            DrawCircleV(pos[i], RADIUS + 6.0f, COL_DIJKSTRA);
+            if (mode == MODE_DIAG && net.devices[i].online && i != src &&
+                !bfs(&net, src, i).found)
+                fill = COL_UNREACH;
 
-        DrawCircleV(pos[i], RADIUS, fill);
-        DrawCircleLines((int)pos[i].x, (int)pos[i].y, RADIUS, WHITE);
-        DrawText(t, (int)(pos[i].x - tw * 0.5f), (int)(pos[i].y - 8.0f), 16, WHITE);
-        DrawText(name, (int)(pos[i].x - nw * 0.5f), (int)(pos[i].y + RADIUS + 7.0f),
-                 15, COL_TEXT);
+            /* ombre legere */
+            DrawCircle((int)pos[i].x + 2, (int)pos[i].y + 3, RADIUS, (Color){15, 23, 42, 35});
+
+            /* halo pulsant pour la reparation prioritaire #1 */
+            if (isRecNode)
+            {
+                DrawCircleV(pos[i], RADIUS + 9.0f + pulse * 5.0f,
+                            Fade(COL_OK, 0.35f + 0.25f * pulse));
+                DrawCircleLines((int)pos[i].x, (int)pos[i].y,
+                                RADIUS + 8.0f + pulse * 4.0f, COL_OK);
+            }
+
+            /* anneau de selection */
+            if (i == selA)
+                DrawCircleV(pos[i], RADIUS + 6.0f, GOLD);
+            else if (i == selB)
+                DrawCircleV(pos[i], RADIUS + 6.0f, COL_UNREACH);
+            else if (mode == MODE_DIAG && i == src)
+                DrawCircleV(pos[i], RADIUS + 6.0f, COL_DIJKSTRA);
+
+            DrawCircleV(pos[i], RADIUS, fill);
+            DrawCircleLines((int)pos[i].x, (int)pos[i].y, RADIUS, WHITE);
+            DrawText(t, (int)(pos[i].x - tw * 0.5f), (int)(pos[i].y - 8.0f), 16, WHITE);
+            DrawText(name, (int)(pos[i].x - nw * 0.5f), (int)(pos[i].y + RADIUS + 7.0f),
+                     15, COL_TEXT);
+
+            if (isRecNode)
+            {
+                DrawCircle((int)(pos[i].x + RADIUS - 2.0f), (int)(pos[i].y - RADIUS + 2.0f),
+                           11.0f, COL_OK);
+                DrawText("#1", (int)(pos[i].x + RADIUS - 9.0f),
+                         (int)(pos[i].y - RADIUS - 4.0f), 12, WHITE);
+            }
+        }
     }
 }
 
@@ -571,10 +667,29 @@ static void drawResults(void)
         DrawText(TextFormat("Diagnostic depuis %s : %d/%d accessibles (%.1f%%) - %s",
                             net.devices[src].name, reach, net.count - 1, health, status),
                  20, CANVAS_H + 8, 16, COL_TEXT);
-        drawHealthBar(20, CANVAS_H + 30, 340, 12, health);
-        DrawText(TextFormat("Cables en panne : %d  |  Rouge: hors ligne  Orange: isole",
-                            broken),
-                 375, CANVAS_H + 29, 13, COL_MUTED);
+        drawHealthBar(20, CANVAS_H + 30, 260, 12, health);
+        {
+            RepairOption rec;
+
+            if (getRecommendedRepair(&rec))
+            {
+                if (!rec.isCable)
+                    DrawText(TextFormat("Priorite #1 : %s (+%d app., %.1f%% -> %.1f%%)",
+                                        net.devices[rec.a].name, rec.gain, health, rec.newHealth),
+                             295, CANVAS_H + 29, 13, (Color){5, 150, 105, 255});
+                else
+                    DrawText(TextFormat("Priorite #1 : cable %s-%s (+%d app., %.1f%% -> %.1f%%)",
+                                        net.devices[rec.a].name, net.devices[rec.b].name,
+                                        rec.gain, health, rec.newHealth),
+                             295, CANVAS_H + 29, 13, (Color){5, 150, 105, 255});
+            }
+            else
+            {
+                DrawText(TextFormat("Cables en panne : %d  |  Rouge: hors ligne  Orange: isole",
+                                    broken),
+                         295, CANVAS_H + 29, 13, COL_MUTED);
+            }
+        }
     }
 
     DrawLine(16, CANVAS_H + 56, PANEL_X - 16, CANVAS_H + 56, (Color){241, 245, 249, 255});
@@ -676,11 +791,18 @@ static void drawPanel(void)
         selA >= 0 && !two)
         removeNode(selA);
 
-    DrawText("Pannes", (int)x, 324, 14, COL_MUTED);
-    if (button(x, 344, 143, "Panne / reparer", selA >= 0, 0))
-        toggleFailureFor(selA, selB);
-    if (button(x + 147, 344, 143, "Tout reparer", 1, 0))
-        restoreAll();
+    {
+        RepairOption dummy;
+        int hasFail = getRecommendedRepair(&dummy);
+
+        DrawText("Pannes", (int)x, 324, 14, COL_MUTED);
+        if (button(x, 344, 88, "Panne", selA >= 0, 0))
+            toggleFailureFor(selA, selB);
+        if (button(x + 93, 344, 98, "Reparer #1", hasFail, hasFail && mode == MODE_DIAG))
+            repairRecommended();
+        if (button(x + 196, 344, 94, "Tout", 1, 0))
+            restoreAll();
+    }
 
     DrawText("Analyse", (int)x, 388, 14, COL_MUTED);
     for (i = 0; i < 3; i++)
