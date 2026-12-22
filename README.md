@@ -27,22 +27,17 @@ You need a C99 compiler such as GCC. Run these commands from the repository root
 ```bash
 cd "01-CODE SOURCE"
 
-# English version
-gcc -std=c99 -Wall -Wextra main.c -o netrescue
-
-# French version
+# Compile
 gcc -std=c99 -Wall -Wextra main_fr.c -o netrescue_fr
 ```
 
-Then run `./netrescue` or `./netrescue_fr` (on Windows: `netrescue.exe` or `netrescue_fr.exe`).
+Then run `./netrescue_fr` (on Windows: `netrescue_fr.exe`).
 
 A Windows executable is also provided in `03-EXECUTABLE/`.
 
 The program saves to and loads from `network.txt` in the folder you run it from.
 
 ## 🧪 Quick Demo
-
-Menu numbers are the same in both versions.
 
 1. Press `8` to load the demonstration network.
 2. Press `5`, then `4`, and choose source `1` (Router1) and destination `5` (Server1).
@@ -80,7 +75,7 @@ The path with the fewest connections is not necessarily the fastest.
 ## 📁 Repository Structure
 
 ```text
-01-CODE SOURCE/     Source code (English and French versions)
+01-CODE SOURCE/     Source code (French version) and sample network.txt
 02-DOCUMENTATION/   User guide, code explanation, defence and demo guides (French)
 03-EXECUTABLE/      Windows executable
 04-PRESENTATION/    Slides (HTML and PDF)
